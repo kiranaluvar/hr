@@ -500,10 +500,12 @@ async function removeUser(userId){
   const u=userById(userId); const n=state.countsByRecruiter[userId]||0
   const msg='Remove '+(u?.full_name||u?.email||'this member')+' from the team?'+(n?'\n\nTheir '+n+' candidate'+(n===1?'':'s')+' will become Unassigned.':'')
   if(!confirm(msg)) return
-  if(n){ const {error:e1}=await supabase.from('candidates').update({recruiter_user_id:null}).eq('recruiter_user_id',userId); if(e1){ flash('err',e1.message); return } }
-  const {data,error}=await supabase.from('user_profiles').delete().eq('user_id',userId).select('user_id')
-  if(error){ flash('err','Could not remove: '+error.message); return }
-  if(!data||!data.length){ flash('err','Not removed — the database has no delete permission for admins on user_profiles yet (run user_profiles_delete_policy.sql in Supabase).'); return }
+  const {error}=await supabase.rpc('remove_team_member',{target:userId})
+  if(error){
+    const missing=/could not find the function|PGRST202|remove_team_member/i.test(error.message||'')&&/find|exist|schema cache/i.test(error.message||'')
+    flash('err',missing?'Setup needed: run remove_team_member.sql once in Supabase (SQL Editor).':'Could not remove: '+error.message)
+    return
+  }
   flash('ok','Member removed'); await Promise.all([loadUsers(),loadCountsByRecruiter()]); render()
 }
 async function setUserRole(userId,newRole){ if(!isAdmin()) return; if(userId===state.session.user.id){ flash('err','You cannot change your own role.'); return } const {error}=await supabase.from('user_profiles').update({role:newRole}).eq('user_id',userId); if(error){ flash('err',error.message); return } flash('ok','Role updated'); await loadUsers(); render() }
