@@ -25,12 +25,216 @@ body { background: #FAFAF9; color: #1C1917; font-feature-settings: "cv11","ss01"
   0%   { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 1; }
   100% { transform: translateY(110vh) translateX(var(--drift)) rotate(var(--spin)); opacity: 0.9; }
 }
+.kb-stuck { box-shadow: inset 3px 0 0 #F43F5E; }
+.kb-board::-webkit-scrollbar, .kb-cards::-webkit-scrollbar { height: 8px; width: 6px; }
+.kb-board::-webkit-scrollbar-thumb, .kb-cards::-webkit-scrollbar-thumb { background: #D6D3D1; border-radius: 99px; }
 .confetti-piece { position: fixed; top: 0; z-index: 9999; pointer-events: none; will-change: transform; animation: confetti-fall linear forwards; }
 </style>
+<style>
+/* ── BrightChamps CRM · "Bold & colourful" theme ── pure CSS, no markup/logic changes. Active when <html> has class "theme-new". */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+.theme-new body{background:#F4F2FF !important;background-image:radial-gradient(#E4DEFF 1px,transparent 1px) !important;background-size:22px 22px !important;color:#1E1B4B;font-family:'Plus Jakarta Sans',Inter,system-ui,sans-serif !important}
+.theme-new .font-sans{font-family:'Plus Jakarta Sans',Inter,system-ui,sans-serif !important}
+.theme-new .accent-bar{height:0}
+
+/* Sidebar: vivid violet gradient + nav icons */
+.theme-new aside.bg-stone-900{top:0 !important;background:linear-gradient(165deg,#4338CA 0%,#6D28D9 45%,#BE185D 100%) !important;box-shadow:6px 0 30px rgba(109,40,217,.35)}
+.theme-new aside .gradient-text{background:none;-webkit-text-fill-color:#FDE68A;color:#FDE68A;letter-spacing:.2em}
+.theme-new aside .text-base{font-size:18px;font-weight:800}
+.theme-new aside nav a{border-radius:12px !important;padding:10px 12px !important;color:#EDE9FE !important;font-weight:600}
+.theme-new aside nav a:hover{background:rgba(255,255,255,.14) !important;color:#fff !important;transform:translateX(2px)}
+.theme-new aside nav a.bg-indigo-500\/15{background:#fff !important;color:#5B21B6 !important;box-shadow:0 8px 20px rgba(30,0,60,.3)}
+.theme-new aside nav a>span:first-child::before{display:inline-block;width:22px}
+.theme-new aside nav a:nth-child(1)>span:first-child::before{content:"👥"}
+.theme-new aside nav a:nth-child(2)>span:first-child::before{content:"🎯"}
+.theme-new aside nav a:nth-child(3)>span:first-child::before{content:"📊"}
+.theme-new aside nav a:nth-child(4)>span:first-child::before{content:"🧑‍🤝‍🧑"}
+.theme-new aside nav a:nth-child(5)>span:first-child::before{content:"⚙️"}
+
+/* Top bar: gradient band */
+.theme-new header.bg-white{background:linear-gradient(90deg,#4F46E5,#7C3AED 50%,#DB2777) !important;border:0 !important;box-shadow:0 8px 24px -10px rgba(124,58,237,.6);position:sticky;top:0;z-index:30}
+.theme-new header.bg-white .text-stone-500, .theme-new header.bg-white a, .theme-new header.bg-white .text-stone-900, .theme-new header.bg-white .text-stone-700{color:#fff !important}
+.theme-new header.bg-white .text-stone-300{color:rgba(255,255,255,.5) !important}
+.theme-new header.bg-white .bg-stone-900{background:#fff !important;color:#6D28D9 !important;border-radius:999px !important;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+
+/* Page titles: big gradient */
+.theme-new main h1, .theme-new h1{font-weight:800 !important;letter-spacing:-.03em;background:linear-gradient(135deg,#4F46E5,#C026D3);-webkit-background-clip:text;background-clip:text;color:transparent !important}
+.theme-new h1.text-xl{font-size:28px !important;line-height:1.15}
+.theme-new h1.text-2xl{font-size:32px !important}
+.theme-new h2{color:#312E81 !important;font-weight:700 !important}
+
+/* Filter bar becomes a card */
+.theme-new .flex.flex-wrap.items-center.gap-2.mb-4, .theme-new .flex.flex-wrap.items-center.gap-2.mb-5{background:#fff;padding:12px;border-radius:18px;box-shadow:0 10px 30px -15px rgba(76,29,149,.35)}
+
+/* Cards */
+.theme-new .bg-white.border, .theme-new section.bg-white{border:0 !important;border-radius:18px !important;box-shadow:0 12px 34px -16px rgba(76,29,149,.35)}
+.theme-new section.bg-white>header{border:0 !important;background:linear-gradient(90deg,#EEF2FF,#FCE7F3);border-radius:18px 18px 0 0}
+.theme-new .rounded-lg{border-radius:18px}
+
+/* Table */
+.theme-new thead.bg-stone-50{background:#F5F3FF !important}
+.theme-new thead th{color:#6D28D9 !important;font-weight:700;letter-spacing:.08em}
+.theme-new tbody tr{transition:background .15s}
+.theme-new tbody tr:hover{background:#FAF5FF !important}
+.theme-new tbody td{padding-top:13px !important;padding-bottom:13px !important}
+.theme-new .border-stone-100{border-color:#F3F0FF !important}
+.theme-new tbody td .font-medium, .theme-new tbody td .text-stone-900{color:#1E1B4B !important;font-weight:700}
+
+/* Inputs & chips */
+.theme-new input[type=text],.theme-new input[type=date],.theme-new input[type=email],.theme-new input[type=number],.theme-new select,.theme-new textarea,.theme-new button.border-stone-200{border-radius:12px !important;border:1.5px solid #E9E5FF !important;background-color:#FBFAFF}
+.theme-new input:focus,.theme-new select:focus,.theme-new textarea:focus{border-color:#A78BFA !important;box-shadow:0 0 0 4px rgba(167,139,250,.25) !important;outline:none !important;background:#fff}
+.theme-new .focus-ring:focus{outline:none}
+.theme-new .border-indigo-300{background:linear-gradient(135deg,#EDE9FE,#FCE7F3) !important;border-color:#C4B5FD !important;color:#6D28D9 !important}
+
+/* Buttons */
+.theme-new .bg-indigo-600, .theme-new .bg-stone-900.text-white{background:linear-gradient(135deg,#7C3AED,#DB2777) !important;border-radius:12px !important;font-weight:700;box-shadow:0 10px 22px -8px rgba(219,39,119,.6);transition:transform .15s,box-shadow .15s}
+.theme-new .bg-indigo-600:hover, .theme-new .bg-stone-900.text-white:hover{transform:translateY(-1px);box-shadow:0 14px 26px -8px rgba(219,39,119,.7)}
+.theme-new .text-indigo-600{color:#7C3AED !important}
+
+/* Avatars */
+.theme-new .rounded-full.text-white{box-shadow:0 0 0 2px #fff,0 4px 10px rgba(76,29,149,.3)}
+
+/* Stage chips: solid & vivid */
+.theme-new .stage-pill{border-radius:999px;padding:4px 11px;font-weight:700;border:0 !important;box-shadow:0 4px 10px -4px rgba(0,0,0,.25)}
+.theme-new .stage-pill>span{opacity:.85 !important}
+
+.theme-new .stage-pill[style*="#DBEAFE"]{background:#3B82F6 !important;color:#fff !important}
+.theme-new tbody tr:has(.stage-pill[style*="#DBEAFE"])>td:first-child{box-shadow:inset 5px 0 0 #3B82F6}
+.theme-new .stage-pill[style*="#E0E7FF"]{background:#6366F1 !important;color:#fff !important}
+.theme-new tbody tr:has(.stage-pill[style*="#E0E7FF"])>td:first-child{box-shadow:inset 5px 0 0 #6366F1}
+.theme-new .stage-pill[style*="#F3E8FF"]{background:#A855F7 !important;color:#fff !important}
+.theme-new tbody tr:has(.stage-pill[style*="#F3E8FF"])>td:first-child{box-shadow:inset 5px 0 0 #A855F7}
+.theme-new .stage-pill[style*="#FEF3C7"]{background:#F59E0B !important;color:#fff !important}
+.theme-new tbody tr:has(.stage-pill[style*="#FEF3C7"])>td:first-child{box-shadow:inset 5px 0 0 #F59E0B}
+.theme-new .stage-pill[style*="#FFEDD5"]{background:#F97316 !important;color:#fff !important}
+.theme-new tbody tr:has(.stage-pill[style*="#FFEDD5"])>td:first-child{box-shadow:inset 5px 0 0 #F97316}
+.theme-new .stage-pill[style*="#CCFBF1"]{background:#14B8A6 !important;color:#fff !important}
+.theme-new tbody tr:has(.stage-pill[style*="#CCFBF1"])>td:first-child{box-shadow:inset 5px 0 0 #14B8A6}
+.theme-new .stage-pill[style*="#CFFAFE"]{background:#06B6D4 !important;color:#fff !important}
+.theme-new tbody tr:has(.stage-pill[style*="#CFFAFE"])>td:first-child{box-shadow:inset 5px 0 0 #06B6D4}
+.theme-new .stage-pill[style*="#D1FAE5"]{background:#10B981 !important;color:#fff !important}
+.theme-new tbody tr:has(.stage-pill[style*="#D1FAE5"])>td:first-child{box-shadow:inset 5px 0 0 #10B981}
+.theme-new .stage-pill[style*="#FEF9C3"]{background:#EAB308 !important;color:#422006 !important}
+.theme-new tbody tr:has(.stage-pill[style*="#FEF9C3"])>td:first-child{box-shadow:inset 5px 0 0 #EAB308}
+.theme-new .stage-pill[style*="#BBF7D0"]{background:#16A34A !important;color:#fff !important}
+.theme-new tbody tr:has(.stage-pill[style*="#BBF7D0"])>td:first-child{box-shadow:inset 5px 0 0 #16A34A}
+.theme-new .stage-pill[style*="#FFF7ED"]{background:#FB923C !important;color:#fff !important}
+.theme-new tbody tr:has(.stage-pill[style*="#FFF7ED"])>td:first-child{box-shadow:inset 5px 0 0 #FB923C}
+.theme-new .stage-pill[style*="#F5F5F4"]{background:#78716C !important;color:#fff !important}
+.theme-new tbody tr:has(.stage-pill[style*="#F5F5F4"])>td:first-child{box-shadow:inset 5px 0 0 #78716C}
+.theme-new .stage-pill[style*="#292524"]{background:#111827 !important;color:#FCA5A5 !important}
+.theme-new tbody tr:has(.stage-pill[style*="#292524"])>td:first-child{box-shadow:inset 5px 0 0 #111827}
+
+/* Toasts */
+.theme-new .fixed.top-6.right-6{border-radius:14px !important;box-shadow:0 16px 36px -10px rgba(76,29,149,.5) !important}
+.theme-new .bg-emerald-600{background:linear-gradient(135deg,#10B981,#059669) !important}
+
+/* ═════════ ANIMATIONS ═════════ */
+@keyframes bc-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes bc-fade{from{opacity:0}to{opacity:1}}
+@keyframes bc-pop{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes bc-slide-r{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes bc-flow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes bc-shine{from{transform:translateX(-120%) skewX(-20deg)}to{transform:translateX(320%) skewX(-20deg)}}
+@keyframes bc-pulse{0%{box-shadow:0 0 0 0 rgba(244,63,94,.6)}70%{box-shadow:0 0 0 8px rgba(244,63,94,0)}100%{box-shadow:0 0 0 0 rgba(244,63,94,0)}}
+@keyframes bc-wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg) scale(1.15)}75%{transform:rotate(10deg) scale(1.15)}}
+@keyframes bc-toast{0%{opacity:0;transform:translateX(40px) scale(.95)}60%{transform:translateX(-4px)}100%{opacity:1;transform:none}}
+@keyframes bc-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+
+/* Living gradients: header band + sidebar slowly drift */
+.theme-new header.bg-white{background-size:200% 200% !important;animation:bc-flow 14s ease infinite}
+.theme-new aside.bg-stone-900{background-size:100% 200% !important;animation:bc-flow 18s ease infinite}
+.theme-new main h1, .theme-new h1{background-size:200% 200% !important;animation:bc-flow 8s ease infinite}
+
+/* Page entrance (only right after opening a page) */
+.theme-new #app.anim-enter h1{animation:bc-rise .5s cubic-bezier(.2,.8,.2,1) both, bc-flow 8s ease infinite}
+.theme-new #app.anim-enter .flex.flex-wrap.items-center.gap-2.mb-4, .theme-new #app.anim-enter .flex.flex-wrap.items-center.gap-2.mb-5{animation:bc-rise .5s .08s cubic-bezier(.2,.8,.2,1) both}
+.theme-new #app.anim-enter section.bg-white, .theme-new #app.anim-enter .bg-white.border{animation:bc-rise .55s cubic-bezier(.2,.8,.2,1) both}
+.theme-new #app.anim-enter section.bg-white:nth-of-type(2){animation-delay:.08s}
+.theme-new #app.anim-enter section.bg-white:nth-of-type(3){animation-delay:.16s}
+.theme-new #app.anim-enter section.bg-white:nth-of-type(4){animation-delay:.24s}
+.theme-new #app.anim-enter tbody tr{animation:bc-slide-r .45s cubic-bezier(.2,.8,.2,1) both}
+.theme-new #app.anim-enter tbody tr:nth-child(1){animation-delay:0.15s}
+.theme-new #app.anim-enter tbody tr:nth-child(2){animation-delay:0.19s}
+.theme-new #app.anim-enter tbody tr:nth-child(3){animation-delay:0.23s}
+.theme-new #app.anim-enter tbody tr:nth-child(4){animation-delay:0.26s}
+.theme-new #app.anim-enter tbody tr:nth-child(5){animation-delay:0.30s}
+.theme-new #app.anim-enter tbody tr:nth-child(6){animation-delay:0.33s}
+.theme-new #app.anim-enter tbody tr:nth-child(7){animation-delay:0.36s}
+.theme-new #app.anim-enter tbody tr:nth-child(8){animation-delay:0.40s}
+.theme-new #app.anim-enter tbody tr:nth-child(9){animation-delay:0.44s}
+.theme-new #app.anim-enter tbody tr:nth-child(10){animation-delay:0.47s}
+.theme-new #app.anim-enter tbody tr:nth-child(11){animation-delay:0.51s}
+.theme-new #app.anim-enter tbody tr:nth-child(12){animation-delay:0.54s}
+.theme-new #app.anim-enter tbody tr:nth-child(13){animation-delay:0.58s}
+.theme-new #app.anim-enter tbody tr:nth-child(14){animation-delay:0.61s}
+.theme-new #app.anim-enter tbody tr:nth-child(15){animation-delay:0.65s}
+.theme-new #app.anim-enter tbody tr:nth-child(16){animation-delay:0.68s}
+.theme-new #app.anim-enter tbody tr:nth-child(17){animation-delay:0.72s}
+.theme-new #app.anim-enter tbody tr:nth-child(18){animation-delay:0.75s}
+.theme-new #app.anim-enter tbody tr:nth-child(19){animation-delay:0.79s}
+.theme-new #app.anim-enter tbody tr:nth-child(20){animation-delay:0.82s}
+.theme-new #app.anim-enter tbody tr:nth-child(21){animation-delay:0.86s}
+.theme-new #app.anim-enter tbody tr:nth-child(22){animation-delay:0.89s}
+.theme-new #app.anim-enter tbody tr:nth-child(23){animation-delay:0.93s}
+.theme-new #app.anim-enter tbody tr:nth-child(24){animation-delay:0.96s}
+.theme-new #app.anim-enter tbody tr:nth-child(25){animation-delay:1.00s}
+.theme-new #app.anim-enter .stage-pill{animation:bc-pop .45s .35s cubic-bezier(.2,.9,.3,1.3) both}
+.theme-new #app.anim-enter .rounded-full.text-white{animation:bc-pop .4s .4s cubic-bezier(.2,.9,.3,1.3) both}
+.theme-new #app.anim-enter aside nav a{animation:bc-slide-r .4s cubic-bezier(.2,.8,.2,1) both}
+.theme-new #app.anim-enter aside nav a:nth-child(2){animation-delay:.05s}
+.theme-new #app.anim-enter aside nav a:nth-child(3){animation-delay:.1s}
+.theme-new #app.anim-enter aside nav a:nth-child(4){animation-delay:.15s}
+.theme-new #app.anim-enter aside nav a:nth-child(5){animation-delay:.2s}
+
+/* Hover & press micro-interactions (always on) */
+.theme-new aside nav a{transition:transform .2s,background .2s,color .2s}
+.theme-new aside nav a:hover>span:first-child::before{display:inline-block;animation:bc-wiggle .5s ease}
+.theme-new tbody tr{transition:transform .18s ease,box-shadow .18s ease,background .18s}
+.theme-new tbody tr:hover{transform:translateY(-1px);box-shadow:0 8px 20px -12px rgba(76,29,149,.45);position:relative;z-index:1}
+.theme-new tbody tr:hover .rounded-full.text-white{transform:scale(1.12);transition:transform .2s}
+.theme-new section.bg-white, .theme-new .bg-white.border{transition:box-shadow .25s,transform .25s}
+.theme-new section.bg-white:hover{box-shadow:0 18px 40px -18px rgba(76,29,149,.45)}
+.theme-new .bg-indigo-600, .theme-new .bg-stone-900.text-white{position:relative;overflow:hidden}
+.theme-new .bg-indigo-600::after, .theme-new .bg-stone-900.text-white::after, .theme-new header.bg-white .bg-stone-900::after{content:"";position:absolute;top:0;left:0;width:35%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:translateX(-120%) skewX(-20deg);pointer-events:none}
+.theme-new .bg-indigo-600:hover::after, .theme-new .bg-stone-900.text-white:hover::after, .theme-new header.bg-white .bg-stone-900:hover::after{animation:bc-shine .8s ease}
+.theme-new button:active, .theme-new a.bg-stone-900:active{transform:scale(.97) !important}
+.theme-new .stage-pill{transition:transform .2s}
+.theme-new .stage-pill:hover{transform:scale(1.06)}
+.theme-new input, .theme-new select, .theme-new textarea{transition:border-color .2s,box-shadow .25s,background .2s}
+.theme-new header.bg-white .bg-stone-900{animation:bc-float 3.5s ease-in-out infinite}
+
+/* Overdue badge pulses; toasts slide in */
+.theme-new .bg-rose-500.rounded-full{animation:bc-pulse 1.8s infinite}
+.theme-new .fixed.top-6.right-6{animation:bc-toast .45s cubic-bezier(.2,.9,.3,1.2) both}
+.theme-new .fixed.inset-0.bg-black\/40{animation:bc-fade .2s ease both}
+.theme-new .fixed.inset-0.bg-black\/40>div{animation:bc-pop .3s cubic-bezier(.2,.9,.3,1.2) both}
+
+/* Respect users who turn motion off */
+@media (prefers-reduced-motion: reduce){.theme-new *, .theme-new *::before, .theme-new *::after{animation:none !important;transition:none !important}}
+
+/* Kanban + stuck alerts in the bold theme */
+.theme-new .kb-col{background:rgba(255,255,255,.55) !important;backdrop-filter:blur(6px);border-radius:18px !important;box-shadow:inset 0 0 0 1px rgba(124,58,237,.08)}
+.theme-new .kb-card{border-radius:14px !important}
+.theme-new .kb-card:hover{transform:translateY(-2px) rotate(-.3deg)}
+.theme-new .kb-stuck{box-shadow:inset 4px 0 0 #F43F5E,0 12px 34px -16px rgba(76,29,149,.35) !important}
+.theme-new .stuck-badge{animation:bc-pulse 2.2s infinite}
+.theme-new .stuck-banner{border-radius:14px !important;border:0 !important;box-shadow:0 10px 24px -14px rgba(217,119,6,.5)}
+.theme-new #app.anim-enter .kb-col{animation:bc-rise .5s cubic-bezier(.2,.8,.2,1) both}
+.theme-new #app.anim-enter .kb-col:nth-child(2){animation-delay:.05s}.theme-new #app.anim-enter .kb-col:nth-child(3){animation-delay:.1s}.theme-new #app.anim-enter .kb-col:nth-child(4){animation-delay:.15s}.theme-new #app.anim-enter .kb-col:nth-child(5){animation-delay:.2s}.theme-new #app.anim-enter .kb-col:nth-child(n+6){animation-delay:.25s}
+.theme-new .view-toggle{background:#EDE9FE !important;border-radius:12px !important}
+.theme-new .view-toggle .bg-white{color:#6D28D9 !important;font-weight:700}
+</style>
+<script>document.documentElement.classList.add('theme-new')</script>
 </head>
 <body class="font-sans antialiased">
 <div class="accent-bar"></div>
 <div id="app"></div>
+<script>
+/* Page-entrance animation trigger: plays only after opening a page, not on every re-render */
+(function(){ function enter(ms){ const a=document.getElementById('app'); if(!a) return; a.classList.add('anim-enter'); clearTimeout(window.__bcAnimT); window.__bcAnimT=setTimeout(()=>a.classList.remove('anim-enter'),ms) }
+  enter(2500); window.addEventListener('hashchange',()=>enter(1800)) })()
+</script>
 
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
@@ -137,6 +341,7 @@ const state = {
   openFilter: null, filterSearch: {},
   reportsData: null, reportsFrom: '', reportsTo: '', reportsLoading: false,
   candSort: { col:'created_at', asc:false },
+  candView: (()=>{ try{ return localStorage.getItem('cand_view')||'list' }catch(e){ return 'list' } })(), boardCands: [], stuckCount: 0,
   reportsFilters: { search:'', stageGroup:'', stageSubs:[], departments:[], subDepartments:[], roles:[], sources:[], workMode:'', noticePeriod:'', recruiterId:'', mineOnly:false, archived:'' },
   reportsFilterSearch: {}, reportsOpenFilter: null,
   selectedIds: new Set(),
@@ -205,6 +410,61 @@ async function removeDropdownOption(category,value){
   flash('ok','Removed'); render()
 }
 
+// ── Stuck alerts: in-process candidates with no activity for STUCK_DAYS+ days ──
+const STUCK_DAYS=5
+const IN_PROCESS_GROUPS=['Screening','Assignment','Round 0','Round 1','Round 2','Round 3','Final Select','Offered']
+function isInProcess(c){ return c && !c.is_archived && IN_PROCESS_GROUPS.includes(c.stage_group) && !isRejectSub(c.stage_sub) && c.stage_sub!=='DNP / Unresponsive' }
+function idleDays(c){ const t=new Date(c.last_activity_at||c.created_at).getTime(); return isNaN(t)?0:Math.floor((Date.now()-t)/86400000) }
+function stuckDays(c){ if(!isInProcess(c)) return 0; const d=idleDays(c); return d>=STUCK_DAYS?d:0 }
+function stuckBadge(c){ const d=stuckDays(c); return d?'<span class="stuck-badge inline-flex items-center gap-1 text-[10px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded-full ml-1" title="No activity for '+d+' days">⚠ Stuck '+d+'d</span>':'' }
+function applyStuckFilter(q){ const cut=new Date(Date.now()-STUCK_DAYS*86400000).toISOString(); return q.eq('is_archived',false).in('stage_group',IN_PROCESS_GROUPS).not('stage_sub','like','%Reject').neq('stage_sub','DNP / Unresponsive').or('last_activity_at.lt.'+cut+',and(last_activity_at.is.null,created_at.lt.'+cut+')') }
+async function loadStuckCount(){
+  const saved=state.filters
+  state.filters={...saved,createdFrom:'',createdTo:'',stuckOnly:false,stageGroup:'',stageSubs:[],archived:''}
+  if(!isAdmin()){ state.filters.mineOnly=true; state.filters.recruiterId='' }
+  let q=supabase.from('candidates').select('id',{count:'exact',head:true}); q=applyCandidateFilters(q); q=applyStuckFilter(q)
+  state.filters=saved
+  const {count}=await q; state.stuckCount=count||0
+}
+// ── Kanban board ──
+const BOARD_LIMIT=600, BOARD_COL_MAX=60
+async function loadBoard(){
+  let q=supabase.from('candidates').select('id,candidate_name,role,department,stage_group,stage_sub,is_archived,recruiter_user_id,last_activity_at,created_at').order('last_activity_at',{ascending:false,nullsFirst:false}).limit(BOARD_LIMIT)
+  q=applyCandidateFilters(q)
+  const {data,error}=await q
+  if(error){ flash('err',error.message); return }
+  state.boardCands=data||[]
+}
+function renderBoard(){
+  const all=state.boardCands||[]
+  const by={}; all.forEach(c=>{ const g=c.stage_group||'—'; (by[g]=by[g]||[]).push(c) })
+  const groups=STAGE_GROUPS.filter(g=>by[g]).concat(Object.keys(by).filter(g=>!STAGE_GROUPS.includes(g)))
+  if(!groups.length) return '<div class="bg-white border border-stone-200 rounded-lg text-center text-stone-400 py-12 text-sm">No candidates match these filters.</div>'
+  const cols=groups.map(g=>{
+    const st=STAGE_GROUP_STYLES[g]||{bg:'#F5F5F4',color:'#44403C',border:'#E7E5E4'}
+    const list=by[g]; const stuckN=list.filter(c=>stuckDays(c)).length
+    const cards=list.slice(0,BOARD_COL_MAX).map(c=>{
+      const d=idleDays(c), sd=stuckDays(c)
+      return '<div class="kb-card bg-white rounded-lg border border-stone-200 p-3 cursor-pointer hover:shadow-md transition'+(sd?' kb-stuck':'')+'" data-action="open-candidate" data-id="'+esc(c.id)+'">'
+        + '<div class="flex items-start justify-between gap-2"><div class="font-medium text-sm text-stone-900 leading-snug">'+esc(c.candidate_name||'—')+'</div>'+avatar(c.recruiter_user_id)+'</div>'
+        + '<div class="text-[11px] text-stone-500 mt-0.5 truncate">'+esc([c.role,c.department].filter(Boolean).join(' · '))+'</div>'
+        + '<div class="mt-2 flex items-center justify-between gap-1 flex-wrap"><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded" style="background:'+st.bg+';color:'+st.color+'">'+esc(c.stage_sub||g)+'</span>'
+        + (sd?stuckBadge(c):'<span class="text-[10px] text-stone-400">'+(d===0?'Active today':d+'d ago')+'</span>')+'</div></div>'
+    }).join('')
+    const more=list.length>BOARD_COL_MAX?'<div class="text-[11px] text-stone-400 text-center py-2">+'+(list.length-BOARD_COL_MAX)+' more — use List view</div>':''
+    return '<div class="kb-col flex-shrink-0 w-72 bg-stone-100/70 rounded-xl p-2.5 flex flex-col max-h-[72vh]">'
+      + '<div class="flex items-center justify-between px-1.5 pb-2"><div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:'+st.color+'"></span><span class="text-xs font-semibold text-stone-700 uppercase tracking-wide">'+esc(g)+'</span></div><div class="flex items-center gap-1">'+(stuckN?'<span class="text-[10px] font-semibold text-rose-600" title="Stuck">⚠ '+stuckN+'</span>':'')+'<span class="text-[11px] font-semibold text-stone-500 bg-white rounded-full px-2 py-0.5">'+list.length+'</span></div></div>'
+      + '<div class="kb-cards space-y-2 overflow-y-auto pr-0.5">'+cards+more+'</div></div>'
+  }).join('')
+  const note=all.length>=BOARD_LIMIT?'<div class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-3 py-2 mb-3">Showing the '+BOARD_LIMIT+' most recently active candidates. Narrow the filters (stage, recruiter, dates) to see everyone.</div>':''
+  return note+'<div class="kb-board flex gap-3 overflow-x-auto pb-3">'+cols+'</div>'
+}
+function renderStuckBanner(){
+  const f=state.filters
+  if(f.stuckOnly) return '<div class="stuck-banner mb-3 flex items-center justify-between gap-3 bg-rose-50 border border-rose-200 rounded-lg px-4 py-2.5"><span class="text-sm text-rose-800">⚠️ Showing <b>stuck</b> candidates — in process with no activity for '+STUCK_DAYS+'+ days. Oldest first.</span><button data-action="stuck-clear" class="text-sm font-medium text-rose-700 hover:text-rose-900">Show all</button></div>'
+  if(!state.stuckCount) return ''
+  return '<div class="stuck-banner mb-3 flex items-center justify-between gap-3 bg-amber-50 border border-amber-200 rounded-lg px-4 py-2.5"><span class="text-sm text-amber-900">⚠️ <b>'+state.stuckCount.toLocaleString()+'</b> '+(isAdmin()?'':'of your ')+'candidate'+(state.stuckCount===1?' is':'s are')+' in process with no activity for '+STUCK_DAYS+'+ days.</span><button data-action="stuck-show" class="text-sm font-semibold text-amber-800 hover:text-amber-950 whitespace-nowrap">Show them →</button></div>'
+}
 function applyCandidateFilters(q){
   const f=state.filters
   if(f.search){ const s=f.search.replace(/[%_]/g,''); q=q.or('candidate_name.ilike.%'+s+'%,email.ilike.%'+s+'%,contact_no.ilike.%'+s+'%,current_company.ilike.%'+s+'%') }
@@ -224,16 +484,20 @@ function applyCandidateFilters(q){
   if(f.mineOnly) q=q.eq('recruiter_user_id',state.session.user.id)
   else if(f.recruiterId==='unassigned') q=q.is('recruiter_user_id',null)
   else if(f.recruiterId) q=q.eq('recruiter_user_id',f.recruiterId)
+  if(f.stuckOnly) q=applyStuckFilter(q)
   return q
 }
 async function loadCandidates(){
+  const stuckP=loadStuckCount().catch(()=>{})
+  if(state.candView==='board'){ await Promise.all([loadBoard(),stuckP]); return }
   const offset=(state.candidatesPage-1)*PAGE_SIZE
   let q=supabase.from('candidates')
     .select('id,candidate_name,role,department,stage_group,stage_sub,is_archived,recruiter_user_id,current_location,source_detail,last_activity_at,created_at',{count:'exact'})
     .range(offset,offset+PAGE_SIZE-1)
+  if(state.filters.stuckOnly) q=q.order('last_activity_at',{ascending:true,nullsFirst:true})
   { const st=state.candSort; const cols=st.col==='stage'?['stage_group','stage_sub']:[st.col]; cols.forEach(c=>{ q=q.order(c,{ascending:st.asc,nullsFirst:false}) }); if(st.col!=='id') q=q.order('id',{ascending:false}) }
   q=applyCandidateFilters(q)
-  const {data,count,error}=await q
+  const [{data,count,error}]=await Promise.all([q,stuckP])
   if(error){ flash('err',error.message); return }
   state.candidates=data||[]; state.candidatesTotal=count||0
 }
@@ -361,7 +625,29 @@ async function loadNextActions(){
 async function login(){ const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname, scopes:'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/drive.file', queryParams:{access_type:'offline',prompt:'consent'}}}); if(error) flash('err',error.message) }
 async function logout(){ await supabase.auth.signOut(); window.location.hash='' }
 
-function celebrate(){ const colors=['#6366F1','#A855F7','#EC4899','#10B981','#F59E0B','#3B82F6']; for(let i=0;i<90;i++){ const size=6+Math.random()*6; const isCircle=Math.random()>0.5; const p=document.createElement('div'); p.className='confetti-piece'; p.style.cssText=`left:${Math.random()*100}vw;width:${size}px;height:${size*(isCircle?1:0.5)}px;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:${isCircle?'50%':'2px'};--drift:${(Math.random()-0.5)*300}px;--spin:${(Math.random()>0.5?1:-1)*(360+Math.random()*720)}deg;animation-duration:${2.5+Math.random()*1.5}s;animation-delay:${Math.random()*0.4}s;`; document.body.appendChild(p); setTimeout(()=>p.remove(),4500) } }
+function celebrate(kind,name){
+  const colors=['#6366F1','#A855F7','#EC4899','#10B981','#F59E0B','#3B82F6','#F43F5E','#FACC15']
+  const msg={ 'Final Select':['🎉','Final Select!','Great pick — on to the offer.'], 'Offered':['📨','Offer rolled out!','Fingers crossed for a yes.'], 'Joined':['🥳','They joined!','Welcome to the team.'] }[kind]||['🎉','Nice work!','']
+  const W=window.innerWidth, H=window.innerHeight, reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if(!reduce){
+    // party poppers: bursts from both bottom corners, pieces fly up then fall with gravity
+    ;[[0,1],[W,-1]].forEach(([x0,dir])=>{ for(let i=0;i<70;i++){
+      const p=document.createElement('div'); const size=6+Math.random()*7; const shape=Math.random()
+      p.style.cssText='position:fixed;left:'+x0+'px;top:'+H+'px;z-index:9999;pointer-events:none;width:'+size+'px;height:'+(shape>.66?size*0.45:size)+'px;background:'+colors[i%colors.length]+';border-radius:'+(shape<.33?'50%':'2px')
+      document.body.appendChild(p)
+      const ang=(55+Math.random()*30)*Math.PI/180, v=0.55*H+Math.random()*0.45*H
+      const dx=dir*Math.cos(ang)*v*(0.6+Math.random()*0.8), up=-Math.sin(ang)*v, spin=(Math.random()>.5?1:-1)*(360+Math.random()*900), dur=1800+Math.random()*1400
+      p.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:'translate('+dx*0.7+'px,'+up+'px) rotate('+spin*0.5+'deg)',opacity:1,offset:0.45},{transform:'translate('+dx+'px,'+(up+0.9*H)+'px) rotate('+spin+'deg)',opacity:0}],{duration:dur,delay:Math.random()*180,easing:'cubic-bezier(.15,.7,.4,1)',fill:'forwards'})
+      setTimeout(()=>p.remove(),dur+400) } })
+  }
+  // centre card
+  const card=document.createElement('div')
+  card.style.cssText='position:fixed;left:50%;top:38%;z-index:10000;pointer-events:none;transform:translate(-50%,-50%);background:#fff;border-radius:20px;padding:22px 30px;text-align:center;box-shadow:0 24px 60px -12px rgba(30,27,75,.45);font-family:Inter,system-ui,sans-serif;min-width:260px'
+  card.innerHTML='<div style="font-size:48px;line-height:1">'+msg[0]+'</div><div style="margin-top:8px;font-size:20px;font-weight:700;background:linear-gradient(135deg,#4F46E5,#DB2777);-webkit-background-clip:text;background-clip:text;color:transparent">'+msg[1]+'</div>'+(name?'<div style="margin-top:4px;font-size:15px;font-weight:600;color:#0F172A">'+esc(name)+'</div>':'')+(msg[2]?'<div style="margin-top:4px;font-size:12px;color:#64748B">'+msg[2]+'</div>':'')
+  document.body.appendChild(card)
+  card.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:0},{transform:'translate(-50%,-50%) scale(1.08)',opacity:1,offset:.25},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.35},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.85},{transform:'translate(-50%,-60%) scale(.95)',opacity:0}],{duration:2600,easing:'ease-out',fill:'forwards'})
+  setTimeout(()=>card.remove(),2700)
+}
 
 // ── mutations ────────────────────────────────────────────────────
 const CAND_FIELDS=['candidate_name','contact_no','email','source_detail','work_mode','department','sub_department','role','current_company','total_exp','current_ctc','expected_ctc','notice_period','reason_for_change','current_location','resume_url']
@@ -435,7 +721,7 @@ async function submitActivity(form){
   await Promise.all([loadCandidate(c.id),loadActivities(c.id),loadInterviews(c.id),loadMyOverdueCount()])
   state.saving=false
   flash('ok', scheduledFor?'Activity logged · next action scheduled':'Activity logged')
-  if(newSub==='Final Select'||newSub==='Offered'||newSub==='Joined') celebrate()
+  if(newSub==='Final Select'||newSub==='Offered'||newSub==='Joined') celebrate(newSub,c.candidate_name)
   render()
 }
 
@@ -610,14 +896,14 @@ function renderCandidatesList(){
     ? '<tr><td colspan="6" class="text-center text-stone-400 py-12 text-sm">No candidates match these filters.</td></tr>'
     : state.candidates.map(c=>{
       const sel=state.selectedIds.has(c.id)
-      return '<tr class="hover:bg-stone-50 border-b border-stone-100'+(sel?' bg-indigo-50/40':'')+'" data-action="open-candidate" data-id="'+esc(c.id)+'"><td class="py-2 px-4 w-10" data-no-row-click><input type="checkbox" data-action="toggle-select" data-id="'+esc(c.id)+'" class="rounded border-stone-300 text-indigo-600"'+(sel?' checked':'')+'></td><td class="py-3 px-3 font-mono text-xs text-stone-400">'+esc(c.id)+'</td><td class="py-3 px-4"><div class="font-medium text-stone-900">'+esc(c.candidate_name||'—')+(c.is_archived?' <span class="text-[10px] font-semibold text-stone-500 bg-stone-100 border border-stone-200 px-1.5 py-0.5 rounded ml-1">Archived</span>':'')+'</div><div class="text-xs text-stone-500">'+esc([c.role,c.department].filter(Boolean).join(' · '))+'</div><div class="text-[11px] text-stone-400 mt-0.5">Sourced '+esc(fmtDateTime(c.created_at))+'</div></td><td class="py-3 px-4">'+stagePill(c.stage_group,c.stage_sub)+'</td><td class="py-3 px-4">'+avatarWithName(c.recruiter_user_id)+'</td><td class="py-3 px-4 text-right text-stone-300">›</td></tr>'
+      return '<tr class="hover:bg-stone-50 border-b border-stone-100'+(sel?' bg-indigo-50/40':'')+'" data-action="open-candidate" data-id="'+esc(c.id)+'"><td class="py-2 px-4 w-10" data-no-row-click><input type="checkbox" data-action="toggle-select" data-id="'+esc(c.id)+'" class="rounded border-stone-300 text-indigo-600"'+(sel?' checked':'')+'></td><td class="py-3 px-3 font-mono text-xs text-stone-400">'+esc(c.id)+'</td><td class="py-3 px-4"><div class="font-medium text-stone-900">'+esc(c.candidate_name||'—')+(c.is_archived?' <span class="text-[10px] font-semibold text-stone-500 bg-stone-100 border border-stone-200 px-1.5 py-0.5 rounded ml-1">Archived</span>':'')+stuckBadge(c)+'</div><div class="text-xs text-stone-500">'+esc([c.role,c.department].filter(Boolean).join(' · '))+'</div><div class="text-[11px] text-stone-400 mt-0.5">Sourced '+esc(fmtDateTime(c.created_at))+'</div></td><td class="py-3 px-4">'+stagePill(c.stage_group,c.stage_sub)+'</td><td class="py-3 px-4">'+avatarWithName(c.recruiter_user_id)+'</td><td class="py-3 px-4 text-right text-stone-300">›</td></tr>'
     }).join('')
 
   const bulkBar=state.selectedIds.size>0?'<div class="mb-3 flex items-center gap-3 bg-indigo-50 border border-indigo-200 rounded-lg px-4 py-2.5"><span class="text-sm font-medium text-indigo-800">'+state.selectedIds.size+' selected</span>'+(isAdmin()?'<select data-action="bulk-reassign-change" class="text-sm px-2.5 py-1 border border-indigo-200 rounded-md bg-white focus-ring"><option value="">Reassign to…</option><option value="UNASSIGN">Unassign</option>'+state.users.map(u=>'<option value="'+esc(u.user_id)+'">'+esc(u.full_name||u.email)+'</option>').join('')+'</select><button data-action="bulk-delete-confirm" class="text-sm text-rose-600 hover:text-rose-800 font-medium">Delete</button>':'')+'<button data-action="clear-selection" class="text-sm text-stone-500 hover:text-stone-800 ml-auto">Clear</button></div>':''
 
   const deleteModal=state.bulkPanel==='delete-confirm'?'<div class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center px-4" data-action="close-modal"><div class="bg-white rounded-lg p-6 max-w-sm w-full"><h3 class="text-base font-semibold text-stone-900 mb-2">Delete '+state.selectedIds.size+' candidate'+(state.selectedIds.size===1?'':'s')+'?</h3><p class="text-sm text-stone-500 mb-4">This permanently removes them and their activity. Type <span class="font-mono font-semibold">delete '+state.selectedIds.size+'</span> to confirm.</p><input type="text" data-action="bulk-delete-input" placeholder="delete '+state.selectedIds.size+'" class="w-full text-sm px-3 py-2 border border-stone-200 rounded-md mb-4 focus-ring"><div class="flex gap-2 justify-end"><button data-action="cancel-bulk" class="text-sm text-stone-600 px-3 py-1.5">Cancel</button><button id="bulk-delete-execute" data-action="bulk-delete-execute" disabled class="text-sm bg-rose-600 disabled:bg-rose-300 text-white px-3 py-1.5 rounded-md font-medium">Delete</button></div></div></div>':''
 
-  return '<div class="mb-5 flex items-end justify-between flex-wrap gap-3"><div><h1 class="text-xl font-semibold tracking-tight text-stone-900">Candidates</h1><p class="text-sm text-stone-500 mt-0.5">'+state.candidatesTotal.toLocaleString()+' in pipeline'+(state.candidatesTotal>0?' · showing '+start+'–'+end:'')+'</p></div>'+(isAdmin()?'<button data-action="export-csv"'+(state.exporting?' disabled':'')+' class="text-sm border border-stone-200 hover:border-stone-400 text-stone-700 px-3 py-1.5 rounded-md transition">'+(state.exporting?'Exporting…':'Export CSV')+'</button>':'')+'</div>'
+  return '<div class="mb-5 flex items-end justify-between flex-wrap gap-3"><div><div class="flex items-center gap-3"><h1 class="text-xl font-semibold tracking-tight text-stone-900">Candidates</h1><div class="view-toggle inline-flex bg-stone-100 rounded-lg p-0.5 text-xs font-medium"><button data-action="set-cand-view" data-view="list" class="px-2.5 py-1 rounded-md '+(state.candView!=='board'?'bg-white shadow-sm text-stone-900':'text-stone-500')+'">☰ List</button><button data-action="set-cand-view" data-view="board" class="px-2.5 py-1 rounded-md '+(state.candView==='board'?'bg-white shadow-sm text-stone-900':'text-stone-500')+'">▦ Board</button></div></div><p class="text-sm text-stone-500 mt-0.5">'+state.candidatesTotal.toLocaleString()+' in pipeline'+(state.candidatesTotal>0?' · showing '+start+'–'+end:'')+'</p></div>'+(isAdmin()?'<button data-action="export-csv"'+(state.exporting?' disabled':'')+' class="text-sm border border-stone-200 hover:border-stone-400 text-stone-700 px-3 py-1.5 rounded-md transition">'+(state.exporting?'Exporting…':'Export CSV')+'</button>':'')+'</div>'
     + deleteModal
     + '<div class="flex flex-wrap items-center gap-2 mb-4"><input type="text" data-action="filter-search-input" value="'+esc(f.search)+'" placeholder="Search name, email, phone, company…" class="text-sm px-3 py-1.5 border border-stone-200 rounded-md bg-white focus-ring w-64">'
     + '<select data-action="filter-stage-group-change" class="text-sm px-3 py-1.5 border border-stone-200 rounded-md bg-white focus-ring"><option value="">All stages</option>'+STAGE_GROUPS.map(g=>'<option value="'+esc(g)+'"'+(f.stageGroup===g?' selected':'')+'>'+esc(g)+'</option>').join('')+'</select>'+stageSubSelect
@@ -632,8 +918,8 @@ function renderCandidatesList(){
     + '<button data-action="toggle-mine" class="text-sm px-3 py-1.5 border rounded-md transition '+(f.mineOnly?'border-indigo-300 bg-indigo-50 text-indigo-700':'border-stone-200 text-stone-700')+'">Mine only</button>'
     + '<button data-action="clear-filters" class="text-sm text-stone-500 hover:text-stone-800 px-2">Clear</button></div>'
     + bulkBar
-    + '<div class="bg-white border border-stone-200 rounded-lg overflow-hidden"><div class="overflow-x-auto"><table class="w-full"><thead class="bg-stone-50 border-b border-stone-200"><tr class="text-left text-xs font-medium text-stone-500 uppercase tracking-wider"><th class="py-2.5 px-4 w-10"><input type="checkbox" data-action="toggle-select-all" class="rounded border-stone-300 text-indigo-600"'+(allSel?' checked':'')+'></th>'+sortTh('id','ID','px-3')+sortTh('candidate_name','Candidate','px-4')+sortTh('stage','Stage','px-4')+'<th class="py-2.5 px-4">Recruiter</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></div>'
-    + '<div class="mt-4 flex items-center justify-between"><div class="text-sm text-stone-500">Page '+page+' of '+totalPages+'</div><div class="flex gap-2"><button data-action="page-prev"'+(page<=1?' disabled':'')+' class="text-sm px-3 py-1.5 border border-stone-200 rounded-md disabled:opacity-40 hover:border-stone-400">Previous</button><button data-action="page-next"'+(page>=totalPages?' disabled':'')+' class="text-sm px-3 py-1.5 border border-stone-200 rounded-md disabled:opacity-40 hover:border-stone-400">Next</button></div></div>'
+    + renderStuckBanner() + (state.candView==='board'?renderBoard():('<div class="bg-white border border-stone-200 rounded-lg overflow-hidden"><div class="overflow-x-auto"><table class="w-full"><thead class="bg-stone-50 border-b border-stone-200"><tr class="text-left text-xs font-medium text-stone-500 uppercase tracking-wider"><th class="py-2.5 px-4 w-10"><input type="checkbox" data-action="toggle-select-all" class="rounded border-stone-300 text-indigo-600"'+(allSel?' checked':'')+'></th>'+sortTh('id','ID','px-3')+sortTh('candidate_name','Candidate','px-4')+sortTh('stage','Stage','px-4')+'<th class="py-2.5 px-4">Recruiter</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></div>'))
+    + (state.candView==='board'?'':('<div class="mt-4 flex items-center justify-between"><div class="text-sm text-stone-500">Page '+page+' of '+totalPages+'</div><div class="flex gap-2"><button data-action="page-prev"'+(page<=1?' disabled':'')+' class="text-sm px-3 py-1.5 border border-stone-200 rounded-md disabled:opacity-40 hover:border-stone-400">Previous</button><button data-action="page-next"'+(page>=totalPages?' disabled':'')+' class="text-sm px-3 py-1.5 border border-stone-200 rounded-md disabled:opacity-40 hover:border-stone-400">Next</button></div></div>'))
 }
 
 function renderCandidateDetail(){
@@ -770,11 +1056,32 @@ async function uploadResumeToDrive(c){
   await Promise.all(shareTargets.map(email=>fetch('https://www.googleapis.com/drive/v3/files/'+upJson.id+'/permissions',{ method:'POST', headers:{'Authorization':'Bearer '+state.providerToken,'Content-Type':'application/json'}, body:JSON.stringify({role:'reader',type:'user',emailAddress:email}) }).catch(()=>null)))
   return { fileId:upJson.id, title:fileName, mimeType:upJson.mimeType||blob.type||'application/octet-stream', fileUrl:upJson.webViewLink }
 }
+
+// ── Google token: kept in localStorage with expiry so it survives new tabs; reconnect on demand ──
+function saveGToken(t){ if(!t) return; state.providerToken=t; try{ localStorage.setItem('gcal_token',t); localStorage.setItem('gcal_token_exp',String(Date.now()+55*60000)) }catch(e){} }
+function getGToken(){ try{ const t=localStorage.getItem('gcal_token'), exp=Number(localStorage.getItem('gcal_token_exp')||0); if(t&&Date.now()<exp) return t }catch(e){} return null }
+function clearGToken(){ state.providerToken=null; try{ localStorage.removeItem('gcal_token'); localStorage.removeItem('gcal_token_exp') }catch(e){} }
+function reconnectGoogle(form){
+  try{ sessionStorage.setItem('return_hash',window.location.hash||''); if(form) sessionStorage.setItem('pending_meet',JSON.stringify({id:String(state.currentCandidate?.id||''),subject:form.meet_subject?.value||'',date:form.meet_date?.value||'',time:form.meet_time?.value||'',duration:form.meet_duration?.value||''})) }catch(e){}
+  flash('ok','Reconnecting to Google Calendar… approve Calendar and Drive access, then click Schedule again.')
+  setTimeout(()=>login(),900)
+}
+function afterGoogleReturn(){
+  try{ const rh=sessionStorage.getItem('return_hash'); if(rh===null) return; sessionStorage.removeItem('return_hash'); setTimeout(()=>{ if(rh&&rh!==window.location.hash) window.location.hash=rh; restorePendingMeet() },300) }catch(e){}
+}
+function restorePendingMeet(){
+  let pm=null; try{ pm=JSON.parse(sessionStorage.getItem('pending_meet')||'null') }catch(e){}
+  if(!pm) return
+  let tries=0; const t=setInterval(()=>{ tries++; const f=document.querySelector('input[name="meet_date"]')?.form
+    if(f&&String(state.currentCandidate?.id||'')===pm.id){ if(pm.subject&&f.meet_subject) f.meet_subject.value=pm.subject; if(pm.date) f.meet_date.value=pm.date; if(pm.time&&f.meet_time) f.meet_time.value=pm.time; if(pm.duration&&f.meet_duration) f.meet_duration.value=pm.duration; sessionStorage.removeItem('pending_meet'); clearInterval(t) }
+    else if(tries>40){ clearInterval(t) } },250)
+}
 async function scheduleMeet(form){
   const c=state.currentCandidate
   if(!c||state.savingMeet) return
   if(!c.email){ flash('err','Add the candidate\'s email before scheduling a meeting.'); return }
-  if(!state.providerToken){ flash('err','Google Calendar isn\'t connected — sign out and sign back in, and approve both Calendar and Drive access when prompted.'); return }
+  state.providerToken=getGToken()
+  if(!state.providerToken){ reconnectGoogle(form); return }
   const subject=form.meet_subject?.value?.trim()||('Interview — '+(c.candidate_name||'Candidate'))
   const date=form.meet_date.value, time=form.meet_time.value, dur=Number(form.meet_duration.value)||60
   if(!date||!time){ flash('err','Pick a date and time.'); return }
@@ -812,6 +1119,7 @@ async function scheduleMeet(form){
     })
     const json=await res.json()
     state.savingMeet=false
+    if(res.status===401){ clearGToken(); render(); reconnectGoogle(form); return }
     if(!res.ok){
       flash('err','Google rejected the request: '+(json.error?.message||res.statusText)+' (status '+res.status+')')
       render(); return
@@ -1152,6 +1460,9 @@ function attachHandlers(){
     if(action==='sort-col'){ const c=el.dataset.col; const st=state.candSort; if(st.col===c) st.asc=!st.asc; else { st.col=c; st.asc=(c!=='id') } state.candidatesPage=1; state.selectedIds.clear(); loadCandidates().then(render); return }
     if(action==='open-candidate'){ window.location.hash='#/candidates/'+encodeURIComponent(id); return }
     if(action==='clear-filters'){ state.filters={ search:'',stageGroup:'',stageSubs:[],recruiterId:'',mineOnly:false,departments:[],subDepartments:[],roles:[],sources:[],workMode:'',noticePeriod:'',archived:'',createdFrom:'',createdTo:'' }; state.filterSearch={}; state.openFilter=null; state.candidatesPage=1; state.selectedIds.clear(); loadCandidates().then(render); return }
+    if(action==='set-cand-view'){ state.candView=el.dataset.view; try{ localStorage.setItem('cand_view',state.candView) }catch(e){} state.selectedIds.clear(); render(); loadCandidates().then(render); return }
+    if(action==='stuck-show'){ const f=state.filters; f.stuckOnly=true; f.createdFrom=''; f.createdTo=''; f.stageGroup=''; f.stageSubs=[]; if(!isAdmin()){ f.mineOnly=true; f.recruiterId='' } state.candidatesPage=1; state.selectedIds.clear(); loadCandidates().then(render); return }
+    if(action==='stuck-clear'){ state.filters.stuckOnly=false; state.candidatesPage=1; loadCandidates().then(render); return }
     if(action==='toggle-mine'){ state.filters.mineOnly=!state.filters.mineOnly; if(state.filters.mineOnly) state.filters.recruiterId=''; state.candidatesPage=1; state.selectedIds.clear(); loadCandidates().then(render); return }
     if(action==='page-prev'){ state.candidatesPage=Math.max(1,state.candidatesPage-1); state.selectedIds.clear(); loadCandidates().then(render); return }
     if(action==='page-next'){ state.candidatesPage+=1; state.selectedIds.clear(); loadCandidates().then(render); return }
@@ -1250,17 +1561,17 @@ async function init(){
   const { data:{ session } }=await supabase.auth.getSession()
   if(session){
     state.session=session
-    state.providerToken=session.provider_token||sessionStorage.getItem('gcal_token')||null
-    if(session.provider_token) sessionStorage.setItem('gcal_token',session.provider_token)
+    if(session.provider_token){ saveGToken(session.provider_token); afterGoogleReturn() } else state.providerToken=getGToken()
     await Promise.all([loadProfile(),loadUsers(),loadMyOverdueCount(),loadDropdownOptions()])
   }
   supabase.auth.onAuthStateChange(async(event,session)=>{
     if(event==='SIGNED_IN'){
       state.session=session
-      if(session.provider_token){ state.providerToken=session.provider_token; sessionStorage.setItem('gcal_token',session.provider_token) }
+      if(session.provider_token) saveGToken(session.provider_token)
+      afterGoogleReturn()
       await Promise.all([loadProfile(),loadUsers(),loadMyOverdueCount(),loadDropdownOptions()]); handleRoute()
     }
-    else if(event==='SIGNED_OUT'){ state.session=null; state.profile=null; state.providerToken=null; sessionStorage.removeItem('gcal_token'); state.view='login'; render() }
+    else if(event==='SIGNED_OUT'){ state.session=null; state.profile=null; clearGToken(); state.view='login'; render() }
   })
   window.addEventListener('hashchange',handleRoute)
   handleRoute()
