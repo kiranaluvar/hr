@@ -122,8 +122,9 @@ const PIVOT_DIMS=[
   {key:'role',label:'Role'},
   {key:'source_detail',label:'Source'},
   {key:'source_type',label:'Source type'},
-  {key:'stage_group',label:'Stage group'},
-  {key:'stage_sub',label:'Stage'},
+  {key:'stage_group',label:'Stage'},
+  {key:'stage_sub',label:'Sub-stage'},
+  {key:'stage_full',label:'Stage › Sub-stage'},
   {key:'work_mode',label:'Work mode'},
   {key:'notice_period',label:'Notice period'},
   {key:'final_status',label:'Final status'},
@@ -132,10 +133,11 @@ const PIVOT_DIMS=[
 const state = {
   session: null, profile: null, view: 'loading',
   candidates: [], candidatesTotal: 0, candidatesPage: 1,
-  filters: { search:'', stageGroup:'', stageSub:'', recruiterId:'', mineOnly:false, departments:[], subDepartments:[], roles:[], sources:[], workMode:'', noticePeriod:'', archived:'', createdFrom:todayYMD(), createdTo:todayYMD() },
+  filters: { search:'', stageGroup:'', stageSubs:[], recruiterId:'', mineOnly:false, departments:[], subDepartments:[], roles:[], sources:[], workMode:'', noticePeriod:'', archived:'', createdFrom:todayYMD(), createdTo:todayYMD() },
   openFilter: null, filterSearch: {},
   reportsData: null, reportsFrom: '', reportsTo: '', reportsLoading: false,
-  reportsFilters: { search:'', stageGroup:'', stageSub:'', departments:[], subDepartments:[], roles:[], sources:[], workMode:'', noticePeriod:'', recruiterId:'', mineOnly:false, archived:'' },
+  candSort: { col:'created_at', asc:false },
+  reportsFilters: { search:'', stageGroup:'', stageSubs:[], departments:[], subDepartments:[], roles:[], sources:[], workMode:'', noticePeriod:'', recruiterId:'', mineOnly:false, archived:'' },
   reportsFilterSearch: {}, reportsOpenFilter: null,
   selectedIds: new Set(),
   currentCandidate: null, activities: [], editingCandidate: false,
@@ -207,8 +209,8 @@ function applyCandidateFilters(q){
   const f=state.filters
   if(f.search){ const s=f.search.replace(/[%_]/g,''); q=q.or('candidate_name.ilike.%'+s+'%,email.ilike.%'+s+'%,contact_no.ilike.%'+s+'%,current_company.ilike.%'+s+'%') }
   if(f.stageGroup) q=q.eq('stage_group',f.stageGroup)
-  if(f.stageSub && f.stageSub!=='__archived__') q=q.eq('stage_sub',f.stageSub)
-  if(f.stageSub==='__archived__') q=q.eq('is_archived',true)
+  { const subs=(f.stageSubs||[]).filter(x=>x!=='__archived__'); if(subs.length) q=q.in('stage_sub',subs) }
+  if((f.stageSubs||[]).includes('__archived__')) q=q.eq('is_archived',true)
   if(f.departments.length) q=q.in('department',f.departments)
   if(f.subDepartments.length) q=q.in('sub_department',f.subDepartments)
   if(f.roles.length) q=q.in('role',f.roles)
@@ -228,7 +230,8 @@ async function loadCandidates(){
   const offset=(state.candidatesPage-1)*PAGE_SIZE
   let q=supabase.from('candidates')
     .select('id,candidate_name,role,department,stage_group,stage_sub,is_archived,recruiter_user_id,current_location,source_detail,last_activity_at,created_at',{count:'exact'})
-    .order('created_at',{ascending:false}).range(offset,offset+PAGE_SIZE-1)
+    .range(offset,offset+PAGE_SIZE-1)
+  { const st=state.candSort; const cols=st.col==='stage'?['stage_group','stage_sub']:[st.col]; cols.forEach(c=>{ q=q.order(c,{ascending:st.asc,nullsFirst:false}) }); if(st.col!=='id') q=q.order('id',{ascending:false}) }
   q=applyCandidateFilters(q)
   const {data,count,error}=await q
   if(error){ flash('err',error.message); return }
@@ -242,8 +245,8 @@ function applyReportsFilters(q){
   const f=state.reportsFilters
   if(f.search){ const s=f.search.replace(/[%_]/g,''); q=q.or('candidate_name.ilike.%'+s+'%,email.ilike.%'+s+'%,contact_no.ilike.%'+s+'%,current_company.ilike.%'+s+'%') }
   if(f.stageGroup) q=q.eq('stage_group',f.stageGroup)
-  if(f.stageSub && f.stageSub!=='__archived__') q=q.eq('stage_sub',f.stageSub)
-  if(f.stageSub==='__archived__') q=q.eq('is_archived',true)
+  { const subs=(f.stageSubs||[]).filter(x=>x!=='__archived__'); if(subs.length) q=q.in('stage_sub',subs) }
+  if((f.stageSubs||[]).includes('__archived__')) q=q.eq('is_archived',true)
   if(f.departments.length) q=q.in('department',f.departments)
   if(f.subDepartments.length) q=q.in('sub_department',f.subDepartments)
   if(f.roles.length) q=q.in('role',f.roles)
@@ -420,6 +423,7 @@ async function submitActivity(form){
     else if(newSub==='Candidate Drop') patch.final_status='Dropped'
     else if(newSub==='Blacklist') patch.final_status='Blacklisted'
     else if(isRejectSub(newSub)) patch.final_status='Rejected'
+    else if(newSub) patch.final_status=null  // moved back to a non-final stage: clear old final status
     await supabase.from('candidates').update(patch).eq('id',c.id)
   }
 
@@ -488,11 +492,11 @@ async function saveCandidateEdits(form){
   flash('ok','Candidate updated'); render()
 }
 
-async function reassignRecruiter(newId){ const c=state.currentCandidate; if(!c||!canReassign(c)) return; const patch={recruiter_user_id:newId||null}; if(newId) patch.created_at=new Date().toISOString(); const {error}=await supabase.from('candidates').update(patch).eq('id',c.id); if(error){ flash('err',error.message); return } await loadCandidate(c.id); flash('ok','Recruiter updated'); render() }
-async function takeOwnership(){ const {error}=await supabase.from('candidates').update({recruiter_user_id:state.session.user.id,created_at:new Date().toISOString()}).eq('id',state.currentCandidate.id); if(error){ flash('err',error.message); return } await loadCandidate(state.currentCandidate.id); flash('ok','You now own this candidate'); render() }
+async function reassignRecruiter(newId){ const c=state.currentCandidate; if(!c||!canReassign(c)) return; const patch={recruiter_user_id:newId||null}; const {error}=await supabase.from('candidates').update(patch).eq('id',c.id); if(error){ flash('err',error.message); return } await loadCandidate(c.id); flash('ok','Recruiter updated'); render() }
+async function takeOwnership(){ const {error}=await supabase.from('candidates').update({recruiter_user_id:state.session.user.id}).eq('id',state.currentCandidate.id); if(error){ flash('err',error.message); return } await loadCandidate(state.currentCandidate.id); flash('ok','You now own this candidate'); render() }
 async function setArchived(){ const reason=document.getElementById('archive-reason')?.value?.trim(); if(!reason){ flash('err','Add a reason first'); return } const {error}=await supabase.from('candidates').update({is_archived:true,archived_reason:reason,archived_by:state.session.user.id,archived_at:new Date().toISOString()}).eq('id',state.currentCandidate.id); if(error){ flash('err',error.message); return } await loadCandidate(state.currentCandidate.id); flash('ok','Candidate archived'); render() }
 async function clearArchived(){ const {error}=await supabase.from('candidates').update({is_archived:false,archived_reason:null,archived_by:null,archived_at:null}).eq('id',state.currentCandidate.id); if(error){ flash('err',error.message); return } await loadCandidate(state.currentCandidate.id); flash('ok','Candidate restored'); render() }
-async function bulkReassign(newId){ if(!isAdmin()) return; const ids=Array.from(state.selectedIds); if(!ids.length) return; const patch={recruiter_user_id:newId||null}; if(newId) patch.created_at=new Date().toISOString(); const {error}=await supabase.from('candidates').update(patch).in('id',ids); if(error){ flash('err',error.message); return } flash('ok','Reassigned '+ids.length+' candidate'+(ids.length===1?'':'s')); state.selectedIds.clear(); state.bulkPanel=null; await Promise.all([loadCandidates(),loadCountsByRecruiter()]); render() }
+async function bulkReassign(newId){ if(!isAdmin()) return; const ids=Array.from(state.selectedIds); if(!ids.length) return; const patch={recruiter_user_id:newId||null}; const {error}=await supabase.from('candidates').update(patch).in('id',ids); if(error){ flash('err',error.message); return } flash('ok','Reassigned '+ids.length+' candidate'+(ids.length===1?'':'s')); state.selectedIds.clear(); state.bulkPanel=null; await Promise.all([loadCandidates(),loadCountsByRecruiter()]); render() }
 async function bulkDelete(){ if(!isAdmin()) return; const ids=Array.from(state.selectedIds); if(!ids.length) return; const {error}=await supabase.from('candidates').delete().in('id',ids); if(error){ flash('err',error.message); return } flash('ok','Deleted '+ids.length+' candidate'+(ids.length===1?'':'s')); state.selectedIds.clear(); state.bulkPanel=null; await Promise.all([loadCandidates(),loadCountsByRecruiter()]); render() }
 async function removeUser(userId){
   if(!isAdmin()) return
@@ -589,6 +593,7 @@ function multiSelectDropdown(key,allLabel,options,selected,opts){
   return backdrop+'<div class="relative" data-no-row-click><button type="button" data-action="toggle-filter-dropdown" data-key="'+key+'" class="'+btnCls+'">'+esc(btnLabel)+' <span class="text-stone-400">▾</span></button>'+panel+'</div>'
 }
 
+function sortTh(col,label,pad){ const st=state.candSort; const on=st.col===col; const arrow=on?(st.asc?' ▲':' ▼'):' <span class="text-stone-300">↕</span>'; return '<th class="py-2.5 '+pad+'"><button type="button" data-action="sort-col" data-col="'+col+'" class="uppercase tracking-wider hover:text-stone-900'+(on?' text-indigo-600':'')+'">'+label+arrow+'</button></th>' }
 function renderCandidatesList(){
   const totalPages=Math.max(1,Math.ceil(state.candidatesTotal/PAGE_SIZE))
   const page=state.candidatesPage
@@ -598,8 +603,8 @@ function renderCandidatesList(){
   const allPageIds=state.candidates.map(c=>c.id)
   const allSel=allPageIds.length>0&&allPageIds.every(id=>state.selectedIds.has(id))
 
-  const subOpts=(STAGE_SUBS[f.stageGroup]||[]).map(s=>'<option value="'+esc(s)+'"'+(f.stageSub===s?' selected':'')+'>'+esc(s)+'</option>').join('')
-  const stageSubSelect=f.stageGroup?'<select data-action="filter-stage-sub-change" class="text-sm px-3 py-1.5 border border-stone-200 rounded-md bg-white focus-ring"><option value="">All sub-stages</option>'+subOpts+'<option value="__archived__"'+(f.stageSub==='__archived__'?' selected':'')+'>⊘ Archived</option></select>':''
+  const subList=f.stageGroup?(STAGE_SUBS[f.stageGroup]||[]):STAGE_GROUPS.flatMap(g=>STAGE_SUBS[g]||[])
+  const stageSubSelect=multiSelectDropdown('stageSubs','All sub-stages',subList.map(x=>({value:x,label:x})).concat([{value:'__archived__',label:'⊘ Archived'}]),f.stageSubs,{searchable:true})
 
   const rows=state.candidates.length===0
     ? '<tr><td colspan="6" class="text-center text-stone-400 py-12 text-sm">No candidates match these filters.</td></tr>'
@@ -627,7 +632,7 @@ function renderCandidatesList(){
     + '<button data-action="toggle-mine" class="text-sm px-3 py-1.5 border rounded-md transition '+(f.mineOnly?'border-indigo-300 bg-indigo-50 text-indigo-700':'border-stone-200 text-stone-700')+'">Mine only</button>'
     + '<button data-action="clear-filters" class="text-sm text-stone-500 hover:text-stone-800 px-2">Clear</button></div>'
     + bulkBar
-    + '<div class="bg-white border border-stone-200 rounded-lg overflow-hidden"><div class="overflow-x-auto"><table class="w-full"><thead class="bg-stone-50 border-b border-stone-200"><tr class="text-left text-xs font-medium text-stone-500 uppercase tracking-wider"><th class="py-2.5 px-4 w-10"><input type="checkbox" data-action="toggle-select-all" class="rounded border-stone-300 text-indigo-600"'+(allSel?' checked':'')+'></th><th class="py-2.5 px-3">ID</th><th class="py-2.5 px-4">Candidate</th><th class="py-2.5 px-4">Stage</th><th class="py-2.5 px-4">Recruiter</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></div>'
+    + '<div class="bg-white border border-stone-200 rounded-lg overflow-hidden"><div class="overflow-x-auto"><table class="w-full"><thead class="bg-stone-50 border-b border-stone-200"><tr class="text-left text-xs font-medium text-stone-500 uppercase tracking-wider"><th class="py-2.5 px-4 w-10"><input type="checkbox" data-action="toggle-select-all" class="rounded border-stone-300 text-indigo-600"'+(allSel?' checked':'')+'></th>'+sortTh('id','ID','px-3')+sortTh('candidate_name','Candidate','px-4')+sortTh('stage','Stage','px-4')+'<th class="py-2.5 px-4">Recruiter</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></div>'
     + '<div class="mt-4 flex items-center justify-between"><div class="text-sm text-stone-500">Page '+page+' of '+totalPages+'</div><div class="flex gap-2"><button data-action="page-prev"'+(page<=1?' disabled':'')+' class="text-sm px-3 py-1.5 border border-stone-200 rounded-md disabled:opacity-40 hover:border-stone-400">Previous</button><button data-action="page-next"'+(page>=totalPages?' disabled':'')+' class="text-sm px-3 py-1.5 border border-stone-200 rounded-md disabled:opacity-40 hover:border-stone-400">Next</button></div></div>'
 }
 
@@ -906,8 +911,8 @@ function renderAuditLogSection(c){
 function renderReportsFilterBar(){
   const f=state.reportsFilters
   const recruiterOpts=state.users.map(u=>'<option value="'+esc(u.user_id)+'"'+(f.recruiterId===u.user_id?' selected':'')+'>'+esc(u.full_name||u.email)+'</option>').join('')
-  const subOpts=(STAGE_SUBS[f.stageGroup]||[]).map(s=>'<option value="'+esc(s)+'"'+(f.stageSub===s?' selected':'')+'>'+esc(s)+'</option>').join('')
-  const stageSubSelect=f.stageGroup?'<select data-action="rf-stage-sub-change" class="text-sm px-3 py-1.5 border border-stone-200 rounded-md bg-white focus-ring"><option value="">All sub-stages</option>'+subOpts+'<option value="__archived__"'+(f.stageSub==='__archived__'?' selected':'')+'>⊘ Archived</option></select>':''
+  const subList=f.stageGroup?(STAGE_SUBS[f.stageGroup]||[]):STAGE_GROUPS.flatMap(g=>STAGE_SUBS[g]||[])
+  const stageSubSelect=multiSelectDropdown('rf_stageSubs','All sub-stages',subList.map(x=>({value:x,label:x})).concat([{value:'__archived__',label:'⊘ Archived'}]),f.stageSubs,{searchable:true})
   return '<div class="flex flex-wrap items-center gap-2 mb-5">'
     + '<input type="text" data-action="rf-search-input" value="'+esc(f.search)+'" placeholder="Search name, email, phone, company…" class="text-sm px-3 py-1.5 border border-stone-200 rounded-md bg-white focus-ring w-56">'
     + '<select data-action="rf-stage-group-change" class="text-sm px-3 py-1.5 border border-stone-200 rounded-md bg-white focus-ring"><option value="">All stages</option>'+STAGE_GROUPS.map(g=>'<option value="'+esc(g)+'"'+(f.stageGroup===g?' selected':'')+'>'+esc(g)+'</option>').join('')+'</select>'+stageSubSelect
@@ -976,6 +981,7 @@ function initReportsCharts(){
 function pivotVal(dimKey,c){
   if(dimKey==='recruiter') return userName(c.recruiter_user_id)||'Unassigned'
   if(dimKey==='final_status') return c.final_status||'In process'
+  if(dimKey==='stage_full'){ const g=c.stage_group||'—', sb=c.stage_sub; return (!sb||sb===g)?g:g+' › '+sb }
   return c[dimKey]||'—'
 }
 function computePivot(rows){
@@ -990,11 +996,12 @@ function computePivot(rows){
   }
   const order=(set,key,totals)=>{
     if(key==='stage_group') return STAGE_GROUPS.filter(g=>set.has(g)).concat(Array.from(set).filter(k=>!STAGE_GROUPS.includes(k)))
+    if(key==='stage_full'){ const flat=[]; STAGE_GROUPS.forEach(g=>{ const subs=STAGE_SUBS[g]||[]; if(set.has(g)) flat.push(g); subs.forEach(sb=>{ const k=sb===g?g:g+' › '+sb; if(set.has(k)&&!flat.includes(k)) flat.push(k) }) }); return flat.concat(Array.from(set).filter(k=>!flat.includes(k))) }
     if(key==='stage_sub'){ const flat=[]; STAGE_GROUPS.forEach(g=>(STAGE_SUBS[g]||[]).forEach(s=>{ if(set.has(s)) flat.push(s) })); return flat.concat(Array.from(set).filter(k=>!flat.includes(k))) }
     return Array.from(set).sort((a,b)=>(totals[b]||0)-(totals[a]||0))
   }
   let rowKeys=order(rowSet,p.rows,rowTotals), colKeys=order(colSet,p.cols,colTotals)
-  const MAX_R=80, MAX_C=25
+  const MAX_R=80, MAX_C=45
   if(colKeys.length>MAX_C){ const rest=colKeys.slice(MAX_C-1); for(const rk in m){ let o=0; for(const ck of rest){ if(m[rk][ck]){ o+=m[rk][ck]; delete m[rk][ck] } } if(o) m[rk]['Other']=(m[rk]['Other']||0)+o } let ot=0; rest.forEach(k=>{ ot+=colTotals[k]||0; delete colTotals[k] }); colTotals['Other']=(colTotals['Other']||0)+ot; colKeys=colKeys.slice(0,MAX_C-1).concat(['Other']) }
   if(rowKeys.length>MAX_R){ const rest=rowKeys.slice(MAX_R-1); const ob={}; let ot=0; rest.forEach(rk=>{ const r=m[rk]||{}; for(const ck in r) ob[ck]=(ob[ck]||0)+r[ck]; ot+=rowTotals[rk]||0; delete m[rk]; delete rowTotals[rk] }); m['Other']=ob; rowTotals['Other']=ot; rowKeys=rowKeys.slice(0,MAX_R-1).concat(['Other']) }
   let mx=0; for(const rk of rowKeys) for(const ck of colKeys){ const v=(m[rk]&&m[rk][ck])||0; if(v>mx) mx=v }
@@ -1133,7 +1140,7 @@ window.toggleRejectOther=toggleRejectOther
 
 // ── handlers ─────────────────────────────────────────────────────
 let searchDebounce=null
-function msArray(key){ if(key==='rf_departments') return state.reportsFilters.departments; if(key==='rf_subDepartments') return state.reportsFilters.subDepartments; if(key==='rf_roles') return state.reportsFilters.roles; if(key==='rf_sources') return state.reportsFilters.sources; return state.filters[key] }
+function msArray(key){ if(key==='rf_stageSubs') return state.reportsFilters.stageSubs; if(key==='rf_departments') return state.reportsFilters.departments; if(key==='rf_subDepartments') return state.reportsFilters.subDepartments; if(key==='rf_roles') return state.reportsFilters.roles; if(key==='rf_sources') return state.reportsFilters.sources; return state.filters[key] }
 function attachHandlers(){
   const root=document.getElementById('app')
   root.onclick=(e)=>{
@@ -1142,8 +1149,9 @@ function attachHandlers(){
     if(action==='open-candidate'&&e.target.closest('[data-no-row-click], button, input, label, select, a')) return
     if(action==='login'){ e.preventDefault(); login(); return }
     if(action==='logout'){ e.preventDefault(); logout(); return }
+    if(action==='sort-col'){ const c=el.dataset.col; const st=state.candSort; if(st.col===c) st.asc=!st.asc; else { st.col=c; st.asc=(c!=='id') } state.candidatesPage=1; state.selectedIds.clear(); loadCandidates().then(render); return }
     if(action==='open-candidate'){ window.location.hash='#/candidates/'+encodeURIComponent(id); return }
-    if(action==='clear-filters'){ state.filters={ search:'',stageGroup:'',stageSub:'',recruiterId:'',mineOnly:false,departments:[],subDepartments:[],roles:[],sources:[],workMode:'',noticePeriod:'',archived:'',createdFrom:'',createdTo:'' }; state.filterSearch={}; state.openFilter=null; state.candidatesPage=1; state.selectedIds.clear(); loadCandidates().then(render); return }
+    if(action==='clear-filters'){ state.filters={ search:'',stageGroup:'',stageSubs:[],recruiterId:'',mineOnly:false,departments:[],subDepartments:[],roles:[],sources:[],workMode:'',noticePeriod:'',archived:'',createdFrom:'',createdTo:'' }; state.filterSearch={}; state.openFilter=null; state.candidatesPage=1; state.selectedIds.clear(); loadCandidates().then(render); return }
     if(action==='toggle-mine'){ state.filters.mineOnly=!state.filters.mineOnly; if(state.filters.mineOnly) state.filters.recruiterId=''; state.candidatesPage=1; state.selectedIds.clear(); loadCandidates().then(render); return }
     if(action==='page-prev'){ state.candidatesPage=Math.max(1,state.candidatesPage-1); state.selectedIds.clear(); loadCandidates().then(render); return }
     if(action==='page-next'){ state.candidatesPage+=1; state.selectedIds.clear(); loadCandidates().then(render); return }
@@ -1168,7 +1176,7 @@ function attachHandlers(){
     if(action==='export-csv'){ exportCsv(); return }
     if(action==='pivot-export'){ exportPivot(); return }
     if(action==='rf-toggle-mine'){ const f=state.reportsFilters; f.mineOnly=!f.mineOnly; if(f.mineOnly) f.recruiterId=''; loadReports(); return }
-    if(action==='rf-clear'){ state.reportsFilters={ search:'', stageGroup:'', stageSub:'', departments:[], subDepartments:[], roles:[], sources:[], workMode:'', noticePeriod:'', recruiterId:'', mineOnly:false, archived:'' }; loadReports(); return }
+    if(action==='rf-clear'){ state.reportsFilters={ search:'', stageGroup:'', stageSubs:[], departments:[], subDepartments:[], roles:[], sources:[], workMode:'', noticePeriod:'', recruiterId:'', mineOnly:false, archived:'' }; loadReports(); return }
     if(action==='grouped-toggle'){ const key=el.dataset.key; const isOpen=state.groupedOpen[key]!==false; state.groupedOpen[key]=!isOpen; renderKeepCharts(); return }
     if(action==='grouped-drill'){ openGroupedDrill(el.dataset); return }
     if(action==='close-drill'){ state.drill=null; renderKeepCharts(); return }
@@ -1200,8 +1208,7 @@ function attachHandlers(){
     const el=e.target.closest('[data-action]'); if(!el) return
     const action=el.dataset.action
     if(action==='filter-dropdown-toggle'){ const key=el.dataset.key, val=el.dataset.value; const arr=msArray(key); const idx=arr.indexOf(val); if(el.checked&&idx===-1) arr.push(val); else if(!el.checked&&idx!==-1) arr.splice(idx,1); if(key.indexOf('rf_')===0){ loadReports() } else { state.candidatesPage=1; state.selectedIds.clear(); loadCandidates().then(render) } return }
-    if(action==='filter-stage-group-change'){ state.filters.stageGroup=el.value; state.filters.stageSub=''; state.candidatesPage=1; state.selectedIds.clear(); loadCandidates().then(render) }
-    if(action==='filter-stage-sub-change'){ state.filters.stageSub=el.value; state.candidatesPage=1; state.selectedIds.clear(); loadCandidates().then(render) }
+    if(action==='filter-stage-group-change'){ state.filters.stageGroup=el.value; state.filters.stageSubs=state.filters.stageSubs.filter(x=>x==='__archived__'||!el.value||(STAGE_SUBS[el.value]||[]).includes(x)); state.candidatesPage=1; state.selectedIds.clear(); loadCandidates().then(render) }
     if(action==='filter-recruiter-change'){ state.filters.recruiterId=el.value; state.candidatesPage=1; state.selectedIds.clear(); loadCandidates().then(render) }
     if(action==='filter-workmode-change'){ state.filters.workMode=el.value; state.candidatesPage=1; state.selectedIds.clear(); loadCandidates().then(render) }
     if(action==='filter-notice-change'){ state.filters.noticePeriod=el.value; state.candidatesPage=1; state.selectedIds.clear(); loadCandidates().then(render) }
@@ -1213,8 +1220,7 @@ function attachHandlers(){
     if(action==='bulk-reassign-change'){ const v=el.value; if(v==='') return; if(v==='UNASSIGN') bulkReassign(null); else bulkReassign(v) }
     if(action==='na-owner-change'){ state.nextActionsOwnerFilter=el.value; loadNextActions().then(render) }
     if(action==='pivot-dim-change'){ state.pivot[el.dataset.axis]=el.value; computePivot(state.pivot.raw||[]); render(); if(state.view==='reports') initReportsCharts(); return }
-    if(action==='rf-stage-group-change'){ state.reportsFilters.stageGroup=el.value; state.reportsFilters.stageSub=''; loadReports(); return }
-    if(action==='rf-stage-sub-change'){ state.reportsFilters.stageSub=el.value; loadReports(); return }
+    if(action==='rf-stage-group-change'){ state.reportsFilters.stageGroup=el.value; state.reportsFilters.stageSubs=state.reportsFilters.stageSubs.filter(x=>x==='__archived__'||!el.value||(STAGE_SUBS[el.value]||[]).includes(x)); loadReports(); return }
     if(action==='rf-workmode-change'){ state.reportsFilters.workMode=el.value; loadReports(); return }
     if(action==='rf-notice-change'){ state.reportsFilters.noticePeriod=el.value; loadReports(); return }
     if(action==='rf-recruiter-change'){ state.reportsFilters.recruiterId=el.value; loadReports(); return }
