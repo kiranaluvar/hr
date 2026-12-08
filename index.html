@@ -720,7 +720,7 @@ async function submitActivity(form){
 
   await Promise.all([loadCandidate(c.id),loadActivities(c.id),loadInterviews(c.id),loadMyOverdueCount()])
   state.saving=false
-  flash('ok', scheduledFor?'Activity logged · next action scheduled':'Activity logged')
+  clearDraft('submit-activity'); flash('ok', scheduledFor?'Activity logged · next action scheduled':'Activity logged')
   if(newSub==='Final Select'||newSub==='Offered'||newSub==='Joined') celebrate(newSub,c.candidate_name)
   render()
 }
@@ -757,7 +757,7 @@ async function submitNewCandidate(form){
   if(file){ try{ const path=await uploadResume(data.id,file); await supabase.from('candidates').update({resume_url:path}).eq('id',data.id) }catch(upErr){ state.saving=false; state.newDraft={}; flash('err','Candidate saved, but CV upload failed: '+upErr.message); window.location.hash='#/candidates/'+data.id; return } }
   state.saving=false
   state.newDraft={}
-  flash('ok', file?'Candidate added · CV uploaded':'Candidate added')
+  clearDraft('submit-new-candidate'); flash('ok', file?'Candidate added · CV uploaded':'Candidate added')
   window.location.hash='#/candidates/'+data.id
 }
 
@@ -775,7 +775,7 @@ async function saveCandidateEdits(form){
   if(error){ flash('err',error.message); render(); return }
   state.editingCandidate=false
   await loadCandidate(state.currentCandidate.id)
-  flash('ok','Candidate updated'); render()
+  clearDraft('save-candidate-edits'); flash('ok','Candidate updated'); render()
 }
 
 async function reassignRecruiter(newId){ const c=state.currentCandidate; if(!c||!canReassign(c)) return; const patch={recruiter_user_id:newId||null}; const {data:n,error}=await supabase.rpc('reassign_candidates',{p_ids:[Number(c.id)],p_new:patch.recruiter_user_id}); if(error){ flash('err',error.message); return } if(!n){ flash('err','Not allowed to reassign this candidate'); return } await loadCandidate(c.id); flash('ok','Recruiter updated'); render() }
@@ -975,7 +975,10 @@ function renderMeetPanel(c){
   return '<section class="bg-white border border-stone-200 rounded-lg">'+header+'<form data-action="schedule-meet" class="p-4 space-y-3">'
     + '<div><label class="block text-xs font-medium text-stone-600 mb-1">Subject</label><input type="text" name="meet_subject" value="'+esc(defaultSubject)+'" required class="w-full text-sm px-2.5 py-1.5 border border-stone-200 rounded-md focus-ring"></div>'
     + '<div class="grid grid-cols-2 gap-2"><div><label class="block text-xs font-medium text-stone-600 mb-1">Date</label><input type="date" name="meet_date" required min="'+todayYMD()+'" class="w-full text-sm px-2.5 py-1.5 border border-stone-200 rounded-md focus-ring"></div><div><label class="block text-xs font-medium text-stone-600 mb-1">Time</label><input type="time" name="meet_time" required class="w-full text-sm px-2.5 py-1.5 border border-stone-200 rounded-md focus-ring"></div></div>'
-    + '<div><label class="block text-xs font-medium text-stone-600 mb-1">Duration</label><select name="meet_duration" class="w-full text-sm px-2.5 py-1.5 border border-stone-200 rounded-md bg-white focus-ring"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60" selected>60 minutes</option><option value="90">90 minutes</option></select></div>'
+    + '<div><label class="block text-xs font-medium text-stone-600 mb-1">Duration</label><select name="meet_duration" class="w-full text-sm px-2.5 py-1.5 border border-stone-200 rounded-md bg-white focus-ring"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60" selected>60 minutes</option><option value="90">90 minutes</option></select></div>'
+    + '<div><label class="block text-xs font-medium text-stone-600 mb-1">Panel / interviewers <span class="text-stone-400 font-normal">(optional)</span></label><textarea name="meet_panel" rows="2" placeholder="name@brightchamps.com, another@brightchamps.com" class="w-full text-sm px-2.5 py-1.5 border border-stone-200 rounded-md focus-ring"></textarea>'
+    + '<select onchange="addPanelEmail(this)" class="mt-1.5 w-full text-xs px-2 py-1 border border-stone-200 rounded-md bg-white text-stone-600 focus-ring"><option value="">+ Add a team member…</option>'+state.users.filter(u=>u.email&&u.email!==state.session?.user?.email).map(u=>'<option value="'+esc(u.email)+'">'+esc((u.full_name||u.email)+' · '+u.email)+'</option>').join('')+'</select>'
+    + '<div class="text-[11px] text-stone-400 mt-1">Separate emails with commas. Each person gets the invite and Meet link.</div></div>'
     + cvBlock
     + '<button type="submit"'+(state.savingMeet?' disabled':'')+' class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white text-sm font-medium py-2 rounded-md transition">'+(state.savingMeet?'Creating…':'Create Google Meet invite')+'</button>'
     + '</form></section>'
@@ -1086,6 +1089,10 @@ async function scheduleMeet(form){
   const date=form.meet_date.value, time=form.meet_time.value, dur=Number(form.meet_duration.value)||60
   if(!date||!time){ flash('err','Pick a date and time.'); return }
   const wantsAttach=!!form.attach_cv?.checked
+  const panelRaw=(form.meet_panel?.value||'').split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean)
+  const badPanel=panelRaw.filter(x=>!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x))
+  if(badPanel.length){ flash('err','Check these panel emails: '+badPanel.join(', ')); return }
+  const panel=[...new Set(panelRaw.map(x=>x.toLowerCase()))].filter(x=>x!==String(c.email).toLowerCase()&&x!==String(state.session.user.email||'').toLowerCase())
   state.savingMeet=true; render()
   const start=new Date(date+'T'+time+':00')
   const end=new Date(start.getTime()+dur*60000)
@@ -1103,6 +1110,8 @@ async function scheduleMeet(form){
   descLines.push(resumeLink?('Resume / CV: '+resumeLink):'Resume / CV: not on file')
   const attendees=[{email:c.email}]
   if(state.session.user.email) attendees.push({email:state.session.user.email})
+  panel.forEach(e=>attendees.push({email:e}))
+  if(panel.length) descLines.push('Panel: '+panel.join(', '))
   const payload={
     summary:subject,
     description:descLines.join('\n'),
@@ -1124,7 +1133,8 @@ async function scheduleMeet(form){
       flash('err','Google rejected the request: '+(json.error?.message||res.statusText)+' (status '+res.status+')')
       render(); return
     }
-    flash('ok','Meet invite sent to '+c.email+(driveAttachment?' · CV attached':'')+(attachWarning?' · '+attachWarning:''))
+    clearDraft('schedule-meet')
+    flash('ok','Meet invite sent to '+c.email+(panel.length?' + '+panel.length+' panelist'+(panel.length>1?'s':''):'')+(driveAttachment?' · CV attached':'')+(attachWarning?' · '+attachWarning:''))
     if(json.htmlLink) window.open(json.htmlLink,'_blank','noopener')
     render()
   }catch(err){ state.savingMeet=false; flash('err','Network error creating the invite.'); render() }
@@ -1442,6 +1452,8 @@ function toggleActivityFormFields(){
   const rj=document.getElementById('reject-row'); if(rj) rj.style.display=(sS.value&&isRejectSub(sS.value))?'':'none'
 }
 function toggleRejectOther(){ const s=document.getElementById('reject-sel'), o=document.getElementById('reject-other'); if(s&&o) o.style.display=s.value==='Other'?'':'none' }
+function addPanelEmail(sel){ const v=sel.value; sel.value=''; if(!v) return; const ta=sel.form&&sel.form.meet_panel; if(!ta) return; const list=ta.value.split(/[\s,;]+/).filter(Boolean); if(!list.map(x=>x.toLowerCase()).includes(v.toLowerCase())) list.push(v); ta.value=list.join(', '); ta.dispatchEvent(new Event('input',{bubbles:true})) }
+window.addPanelEmail=addPanelEmail
 window.updateSubStageOptions=updateSubStageOptions
 window.toggleActivityFormFields=toggleActivityFormFields
 window.toggleRejectOther=toggleRejectOther
@@ -1466,7 +1478,7 @@ function attachHandlers(){
     if(action==='toggle-mine'){ state.filters.mineOnly=!state.filters.mineOnly; if(state.filters.mineOnly) state.filters.recruiterId=''; state.candidatesPage=1; state.selectedIds.clear(); loadCandidates().then(render); return }
     if(action==='page-prev'){ state.candidatesPage=Math.max(1,state.candidatesPage-1); state.selectedIds.clear(); loadCandidates().then(render); return }
     if(action==='page-next'){ state.candidatesPage+=1; state.selectedIds.clear(); loadCandidates().then(render); return }
-    if(action==='clear-draft'){ state.newDraft={}; render(); return }
+    if(action==='clear-draft'){ state.newDraft={}; clearDraft('submit-new-candidate'); render(); return }
     if(action==='take-ownership'){ takeOwnership(); return }
     if(action==='set-archived'){ setArchived(); return }
     if(action==='clear-archived'){ clearArchived(); return }
@@ -1548,7 +1560,7 @@ async function handleRoute(){
   state.editingCandidate=false; state.auditLogOpen=false
   if(hash==='/'||hash==='/candidates'){ state.view='candidates-list'; render(); await loadCandidates(); render() }
   else if(hash==='/candidates/new'){ state.view='candidate-new'; state.dupWarning=null; render() }
-  else if(hash.startsWith('/candidates/')){ const id=decodeURIComponent(hash.split('/')[2]); state.view='candidate-detail'; state.currentCandidate=null; state.activities=[]; state.auditLog=[]; state.interviews=[]; render(); await Promise.all([loadCandidate(id),loadActivities(id),loadInterviews(id)]); render() }
+  else if(hash.startsWith('/candidates/')){ const id=decodeURIComponent(hash.split('/')[2]); state.view='candidate-detail'; state.currentCandidate=null; state.activities=[]; state.auditLog=[]; state.interviews=[]; render(); await Promise.all([loadCandidate(id),loadActivities(id),loadInterviews(id)]); if(state.currentCandidate&&canEdit(state.currentCandidate)&&hasDraft('save-candidate-edits')) state.editingCandidate=true; render() }
   else if(hash==='/next-actions'){ state.view='next-actions'; render(); await Promise.all([loadMyOverdueCount(),loadNextActions()]); render() }
   else if(hash==='/team'){ if(!isAdmin()){ window.location.hash='#/candidates'; return } state.view='team'; render(); await Promise.all([loadUsers(),loadCountsByRecruiter()]); render() }
   else if(hash==='/options'){ if(!isAdmin()){ window.location.hash='#/candidates'; return } state.view='options'; render() }
@@ -1576,6 +1588,42 @@ async function init(){
   window.addEventListener('hashchange',handleRoute)
   handleRoute()
 }
+
+// ── Drafts: every form auto-saves to this browser while typing, survives refresh, cleared on successful save ──
+const DRAFT_FORMS=['submit-new-candidate','save-candidate-edits','submit-activity','schedule-meet']
+const DRAFT_MAX_AGE=7*86400000
+function draftKeyFor(action){ if(!DRAFT_FORMS.includes(action)) return null; const uid=state.session?.user?.id; if(!uid) return null; const cid=action==='submit-new-candidate'?'new':String(state.currentCandidate?.id||''); if(!cid) return null; return 'bcdraft:'+uid+':'+action+':'+cid }
+function clearDraft(action){ const k=draftKeyFor(action); if(k) try{ localStorage.removeItem(k) }catch(e){} }
+function hasDraft(action){ const k=draftKeyFor(action); if(!k) return false; try{ const d=JSON.parse(localStorage.getItem(k)||'null'); return !!d&&Date.now()-d.t<DRAFT_MAX_AGE }catch(e){ return false } }
+function saveDraft(form){
+  const k=draftKeyFor(form?.dataset?.action); if(!k) return
+  const v={}; [...form.elements].forEach(el=>{ if(!el.name||['file','password','hidden','submit','button'].includes(el.type)) return; if(el.type==='radio'){ if(el.checked) v[el.name]=el.value; return } v[el.name]=el.type==='checkbox'?el.checked:el.value })
+  try{ localStorage.setItem(k,JSON.stringify({t:Date.now(),v})) }catch(e){}
+}
+function restoreDrafts(){
+  document.querySelectorAll('#app form[data-action]').forEach(form=>{
+    const k=draftKeyFor(form.dataset.action); if(!k) return
+    let d=null; try{ d=JSON.parse(localStorage.getItem(k)||'null') }catch(e){}
+    if(!d||!d.v) return
+    if(Date.now()-d.t>DRAFT_MAX_AGE){ try{ localStorage.removeItem(k) }catch(e){} return }
+    ;[...form.elements].forEach(el=>{
+      if(!el.name||!(el.name in d.v)||el.type==='file'||document.activeElement===el) return
+      const val=d.v[el.name]
+      if(el.type==='checkbox'){ if(el.checked!==!!val){ el.checked=!!val; if(el.onchange) try{ el.onchange() }catch(e){} } }
+      else if(el.type==='radio') el.checked=(el.value===val)
+      else if(el.value!==val){ el.value=val; if(el.onchange) try{ el.onchange() }catch(e){} }
+    })
+    if(!form.querySelector('.draft-note')){
+      const n=document.createElement('div'); n.className='draft-note flex items-center justify-between gap-2 text-xs bg-amber-50 border border-amber-200 text-amber-800 rounded-md px-3 py-1.5'
+      const when=new Date(d.t); n.innerHTML='<span>📝 Unsaved draft restored ('+when.toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+')</span><button type="button" data-draft-discard="'+esc(form.dataset.action)+'" class="font-semibold hover:text-amber-950">Discard</button>'
+      form.prepend(n)
+    }
+  })
+}
+document.addEventListener('input',e=>{ const f=e.target.closest&&e.target.closest('#app form[data-action]'); if(f) saveDraft(f) },true)
+document.addEventListener('change',e=>{ const f=e.target.closest&&e.target.closest('#app form[data-action]'); if(f) saveDraft(f) },true)
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-draft-discard]'); if(!b) return; e.preventDefault(); e.stopPropagation(); const a=b.dataset.draftDiscard; clearDraft(a); if(a==='submit-new-candidate') state.newDraft={}; render() },true)
+{ const _render=render; render=function(){ _render(); try{ restoreDrafts() }catch(e){} } }
 init()
 </script>
 </body>
