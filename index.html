@@ -48,8 +48,9 @@ body { background: #FAFAF9; color: #1C1917; font-feature-settings: "cv11","ss01"
 .theme-new aside nav a:nth-child(1)>span:first-child::before{content:"👥"}
 .theme-new aside nav a:nth-child(2)>span:first-child::before{content:"🎯"}
 .theme-new aside nav a:nth-child(3)>span:first-child::before{content:"📊"}
-.theme-new aside nav a:nth-child(4)>span:first-child::before{content:"🧑‍🤝‍🧑"}
-.theme-new aside nav a:nth-child(5)>span:first-child::before{content:"⚙️"}
+.theme-new aside nav a[href="#/campus"]>span:first-child::before{content:"🏫"}
+.theme-new aside nav a[href="#/team"]>span:first-child::before{content:"🧑‍🤝‍🧑"}
+.theme-new aside nav a[href="#/options"]>span:first-child::before{content:"⚙️"}
 
 /* Top bar: gradient band */
 .theme-new header.bg-white{background:linear-gradient(90deg,#4F46E5,#7C3AED 50%,#DB2777) !important;border:0 !important;box-shadow:0 8px 24px -10px rgba(124,58,237,.6);position:sticky;top:0;z-index:30}
@@ -633,7 +634,7 @@ async function loadNextActions(){
 }
 
 // ── auth ─────────────────────────────────────────────────────────
-async function login(){ const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname, scopes:'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/drive.file', queryParams:{access_type:'offline',prompt:'consent'}}}); if(error) flash('err',error.message) }
+async function login(){ const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname, scopes:'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets', queryParams:{access_type:'offline',prompt:'consent'}}}); if(error) flash('err',error.message) }
 async function logout(){ await supabase.auth.signOut(); window.location.hash='' }
 
 function celebrate(kind,name){
@@ -844,10 +845,10 @@ function renderShell(){
 function renderSidebar(){
   const hash=window.location.hash.slice(1)||'/'
   const onCands=hash==='/'||(hash.startsWith('/candidates')&&!hash.includes('/new'))
-  const onActions=hash==='/next-actions', onTeam=hash==='/team', onReports=hash==='/reports', onOptions=hash==='/options'
+  const onActions=hash==='/next-actions', onTeam=hash==='/team', onReports=hash==='/reports', onOptions=hash==='/options', onCampus=hash.startsWith('/campus')
   const item=(label,href,active,badge)=>'<a href="'+href+'" class="flex items-center justify-between px-3 py-2 rounded-md text-sm transition '+(active?'bg-indigo-500/15 text-white font-medium':'text-stone-300 hover:bg-stone-800/50 hover:text-white')+'"><span>'+esc(label)+'</span>'+(badge||'')+'</a>'
   const badge=state.myOverdueCount>0?'<span class="bg-rose-500 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded-full">'+state.myOverdueCount+'</span>':''
-  return '<aside class="fixed left-0 top-[3px] bottom-0 w-60 bg-stone-900 text-stone-100 px-4 py-5 flex flex-col z-50 transition-transform '+(state.sidebarOpen?'translate-x-0':'-translate-x-full lg:translate-x-0')+'"><div class="px-3 mb-6"><div class="text-[10px] font-semibold tracking-widest uppercase gradient-text">BrightChamps</div><div class="text-base font-semibold text-white mt-0.5">Recruitment CRM</div></div><nav class="space-y-1 flex-1">'+item('Candidates','#/candidates',onCands)+item('My pipeline','#/next-actions',onActions,badge)+item('Reports','#/reports',onReports)+(isAdmin()?item('Team','#/team',onTeam):'')+(isAdmin()?item('Options','#/options',onOptions):'')+'</nav><div class="border-t border-stone-800 pt-3 px-2"><div class="flex items-center gap-2.5">'+avatar(state.session.user.id,'md')+'<div class="min-w-0 flex-1"><div class="text-xs text-stone-100 truncate font-medium">'+esc(state.profile?.full_name||state.session.user.email)+'</div><div class="text-[10px] font-semibold uppercase tracking-wider '+(isAdmin()?'text-indigo-300':'text-stone-400')+'">'+(isAdmin()?'Admin':'Recruiter')+'</div></div></div><button data-action="logout" class="mt-2 w-full text-xs text-stone-400 hover:text-white text-left px-1">Sign out</button></div></aside>'
+  return '<aside class="fixed left-0 top-[3px] bottom-0 w-60 bg-stone-900 text-stone-100 px-4 py-5 flex flex-col z-50 transition-transform '+(state.sidebarOpen?'translate-x-0':'-translate-x-full lg:translate-x-0')+'"><div class="px-3 mb-6"><div class="text-[10px] font-semibold tracking-widest uppercase gradient-text">BrightChamps</div><div class="text-base font-semibold text-white mt-0.5">Recruitment CRM</div></div><nav class="space-y-1 flex-1">'+item('Candidates','#/candidates',onCands)+item('My pipeline','#/next-actions',onActions,badge)+item('Reports','#/reports',onReports)+item('Campus','#/campus',onCampus)+(isAdmin()?item('Team','#/team',onTeam):'')+(isAdmin()?item('Options','#/options',onOptions):'')+'</nav><div class="border-t border-stone-800 pt-3 px-2"><div class="flex items-center gap-2.5">'+avatar(state.session.user.id,'md')+'<div class="min-w-0 flex-1"><div class="text-xs text-stone-100 truncate font-medium">'+esc(state.profile?.full_name||state.session.user.email)+'</div><div class="text-[10px] font-semibold uppercase tracking-wider '+(isAdmin()?'text-indigo-300':'text-stone-400')+'">'+(isAdmin()?'Admin':'Recruiter')+'</div></div></div><button data-action="logout" class="mt-2 w-full text-xs text-stone-400 hover:text-white text-left px-1">Sign out</button></div></aside>'
 }
 function renderBreadcrumb(){
   const hash=window.location.hash.slice(1)||'/'
@@ -857,6 +858,8 @@ function renderBreadcrumb(){
   if(hash==='/team') return '<span class="text-stone-900">Team</span>'
   if(hash==='/options') return '<span class="text-stone-900">Options</span>'
   if(hash==='/reports') return '<span class="text-stone-900">Reports</span>'
+  if(hash==='/campus') return '<span class="text-stone-900">Campus</span>'
+  if(hash.startsWith('/campus/')) return '<a href="#/campus" class="hover:text-stone-900">Campus</a> <span class="text-stone-300">/</span> <span class="text-stone-900">'+(hash==='/campus/new'?'Add college':'Edit college')+'</span>'
   return '<span class="text-stone-900">Candidates</span>'
 }
 function renderCurrentView(){
@@ -868,6 +871,8 @@ function renderCurrentView(){
     case 'team': return renderTeam()
     case 'options': return renderOptions()
     case 'reports': return renderReports()
+    case 'campus': return renderCampus()
+    case 'campus-form': return renderCampusForm()
     default: return renderCandidatesList()
   }
 }
@@ -1077,7 +1082,7 @@ function getGToken(){ try{ const t=localStorage.getItem('gcal_token'), exp=Numbe
 function clearGToken(){ state.providerToken=null; try{ localStorage.removeItem('gcal_token'); localStorage.removeItem('gcal_token_exp') }catch(e){} }
 function reconnectGoogle(form){
   try{ sessionStorage.setItem('return_hash',window.location.hash||''); if(form) sessionStorage.setItem('pending_meet',JSON.stringify({id:String(state.currentCandidate?.id||''),subject:form.meet_subject?.value||'',date:form.meet_date?.value||'',time:form.meet_time?.value||'',duration:form.meet_duration?.value||''})) }catch(e){}
-  flash('ok','Reconnecting to Google Calendar… approve Calendar and Drive access, then click Schedule again.')
+  flash('ok','Reconnecting to Google… approve the access it asks for (Calendar, Drive, Sheets), then try again.')
   setTimeout(()=>login(),900)
 }
 function afterGoogleReturn(){
@@ -1470,6 +1475,308 @@ window.updateSubStageOptions=updateSubStageOptions
 window.toggleActivityFormFields=toggleActivityFormFields
 window.toggleRejectOther=toggleRejectOther
 
+// ── Campus tracker (data lives in the Google Sheet "Campus Tracker", not Supabase) ──
+// Reads/writes with the signed-in user's own Google token (spreadsheets scope). Each user needs edit access to the sheet.
+// Rows are matched by sheet row number; before any update the College Name in that row is re-checked so a sorted sheet can't overwrite the wrong college.
+const CAMPUS_SHEET_ID='15MQwizaK1PhAcybE2LUXBiOM8MEdyom5wkQaYCjbzJ8'
+const CAMPUS_SHEET_GID=0
+const CAMPUS_SHEET_URL='https://docs.google.com/spreadsheets/d/'+CAMPUS_SHEET_ID+'/edit#gid='+CAMPUS_SHEET_GID
+// key, header aliases (lower-case letters only), label, input type
+const CAMPUS_FIELDS=[
+  {k:'sl',        h:['slno','sno','serialno'],                       label:'Sl no',                    t:'number'},
+  {k:'dateAdded', h:['dateadded'],                                    label:'Date added',               t:'date'},
+  {k:'college',   h:['collegename','college'],                        label:'College name',             t:'text', req:true},
+  {k:'state',     h:['state'],                                        label:'State',                    t:'state'},
+  {k:'tpoName',   h:['tponame'],                                      label:'TPO name',                 t:'text'},
+  {k:'tpoContact',h:['tpocontact','tpophone'],                        label:'TPO contact',              t:'tel'},
+  {k:'tpoEmail',  h:['tpoemail'],                                     label:'TPO email',                t:'email'},
+  {k:'activation',h:['activationstatus'],                             label:'Activation status',        t:'status'},
+  {k:'lastReach', h:['lastreachoutdate','lastreachout'],              label:'Last reach-out date',      t:'date'},
+  {k:'tentMonth', h:['tentativemonthofdrive','tenatativemonthofdrive'],label:'Tentative month of drive', t:'monthShort'},
+  {k:'tentApps',  h:['tenatativeapplications','tentativeapplications'],label:'Tentative applications', t:'number'},
+  {k:'driveMonth',h:['drivemonth'],                                   label:'Drive month',              t:'monthShort'},
+  {k:'joinMonth', h:['joiningmonth'],                                 label:'Joining month',            t:'monthLong'},
+  {k:'offerStatus',h:['offerstatus'],                                 label:'Offer status',             t:'text'},
+  {k:'appsRecv',  h:['applicationsreceived'],                         label:'Applications received',    t:'number'},
+  {k:'selections',h:['selections'],                                   label:'Selections',               t:'number'},
+  {k:'onboarded', h:['onboarded'],                                    label:'Onboarded',                t:'number'},
+  {k:'hrComments',h:['hrcomments','comments'],                        label:'HR comments',              t:'textarea'},
+]
+const CAMPUS_STATUSES=['Activated','In progress','Not interested']
+const INDIA_STATES=['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Delhi','Goa','Gujarat','Haryana','Himachal Pradesh','Jammu and Kashmir','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Puducherry','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal']
+const MON_SHORT=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+const MON_LONG=['January','February','March','April','May','June','July','August','September','October','November','December']
+state.campus={ hideCharts:(()=>{ try{ return localStorage.getItem('campus_hide_charts')==='1' }catch(e){ return false } })(), rows:[], loaded:false, loading:false, error:null, needsGoogle:false, title:null, col:{}, lastCol:0, saving:false, f:{q:'',state:'',status:'',month:''}, dupWarn:null }
+
+function campusNorm(s){ return String(s||'').toLowerCase().replace(/[^a-z]/g,'') }
+function campusNameKey(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'') }
+function colLetter(i){ let s=''; i=i+1; while(i>0){ const m=(i-1)%26; s=String.fromCharCode(65+m)+s; i=Math.floor((i-1)/26) } return s }
+function sheetRef(title){ return "'"+String(title).replace(/'/g,"''")+"'" }
+// dd/mm/yyyy <-> yyyy-mm-dd
+function dmyToYmd(s){ const m=String(s||'').trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/); if(!m) return ''; let y=m[3]; if(y.length===2) y='20'+y; return y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0') }
+function ymdToDmy(s){ const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m?m[3]+'/'+m[2]+'/'+m[1]:'' }
+// "Dec'26", "Dec 2026", "July 2027", "Jul-27" -> "2026-12" (or '' if not a month)
+function monthKey(s){ const m=String(s||'').trim().toLowerCase().match(/^([a-z]{3,9})\.?[\s'’\-]*(\d{2}|\d{4})$/); if(!m) return ''; const mi=MON_SHORT.findIndex(x=>m[1].startsWith(x.toLowerCase())); if(mi<0) return ''; let y=m[2]; if(y.length===2) y='20'+y; return y+'-'+String(mi+1).padStart(2,'0') }
+function monthLabel(key,style){ const [y,mm]=key.split('-'); const i=Number(mm)-1; return style==='monthLong'?MON_LONG[i]+' '+y:MON_SHORT[i]+"'"+y.slice(2) }
+function monthChoices(style,current){ const out=[]; const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()-6); for(let i=0;i<30;i++){ const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); out.push(monthLabel(k,style)); d.setMonth(d.getMonth()+1) } if(current&&!out.includes(current)) out.unshift(current); return out }
+function campusNum(v){ const n=Number(String(v||'').replace(/,/g,'').trim()); return isFinite(n)?n:0 }
+
+async function sheetsFetch(path,opts){
+  const token=getGToken()
+  if(!token){ const e=new Error('Google not connected'); e.code='NO_TOKEN'; throw e }
+  let res
+  try{ res=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+CAMPUS_SHEET_ID+path,Object.assign({},opts||{},{headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'}})) }
+  catch(netErr){ const e=new Error('Could not reach Google Sheets. Check your internet and try again.'); e.code='NET'; throw e }
+  if(!res.ok){ let j=null; try{ j=await res.json() }catch(x){} const e=new Error(j?.error?.message||res.statusText||('HTTP '+res.status)); e.status=res.status; throw e }
+  return res.json()
+}
+function campusErrInfo(err){
+  const m=String(err?.message||'')
+  if(err?.code==='NO_TOKEN'||err?.status===401) return {google:true,text:'Your Google connection has expired. Reconnect Google to load the Campus sheet.'}
+  if(err?.status===403&&/scope/i.test(m)) return {google:true,text:'Google needs one more permission (Sheets). Click Reconnect Google and approve it.'}
+  if(err?.status===403&&/(has not been used|is disabled|SERVICE_DISABLED)/i.test(m)) return {text:'The Google Sheets API is not turned on for this app yet. Ask the admin to enable it in Google Cloud.'}
+  if(err?.status===403||err?.status===404) return {text:'You don\'t have access to the Campus sheet. Ask the sheet owner to share it with you as Editor.',link:true}
+  return {text:m||'Something went wrong talking to Google Sheets.'}
+}
+
+async function loadCampus(){
+  const C=state.campus
+  if(C.loading) return
+  C.loading=true; C.error=null; C.needsGoogle=false; render()
+  try{
+    const meta=await sheetsFetch('?fields=sheets.properties(sheetId,title)')
+    const sh=(meta.sheets||[]).find(s=>s.properties?.sheetId===CAMPUS_SHEET_GID)
+    if(!sh) throw new Error('The "Campus Tracker" tab was not found in the sheet.')
+    C.title=sh.properties.title
+    const data=await sheetsFetch('/values/'+encodeURIComponent(sheetRef(C.title)+'!A1:ZZ')+'?majorDimension=ROWS')
+    const vals=data.values||[]
+    const header=(vals[0]||[]).map(campusNorm)
+    const col={}; CAMPUS_FIELDS.forEach(f=>{ const i=header.findIndex(h=>f.h.includes(h)); if(i>=0) col[f.k]=i })
+    if(col.college===undefined) throw new Error('Could not find a "College Name" column in row 1 of the sheet.')
+    C.col=col; C.lastCol=Math.max(header.length-1,...Object.values(col))
+    const rows=[]
+    for(let i=1;i<vals.length;i++){
+      const r=vals[i]||[]
+      if(!r.some(x=>String(x||'').trim())) continue
+      const o={_row:i+1}
+      CAMPUS_FIELDS.forEach(f=>{ o[f.k]=col[f.k]!==undefined?String(r[col[f.k]]??''):'' })
+      rows.push(o)
+    }
+    C.rows=rows; C.loaded=true
+  }catch(err){
+    const info=campusErrInfo(err); C.error=info; C.needsGoogle=!!info.google
+    if(err?.status===401) clearGToken()
+  }
+  C.loading=false; render()
+}
+
+function campusIssues(r){
+  const out=[]
+  const a=dmyToYmd(r.dateAdded), l=dmyToYmd(r.lastReach)
+  if(a&&l&&l<a) out.push('Last reach-out ('+r.lastReach+') is before date added ('+r.dateAdded+')')
+  if(!r.state.trim()) out.push('State missing')
+  if(!r.dateAdded.trim()) out.push('Date added missing')
+  if(campusNum(r.selections)>campusNum(r.appsRecv)&&r.appsRecv.trim()) out.push('Selections higher than applications received')
+  if(campusNum(r.onboarded)>campusNum(r.selections)&&r.selections.trim()) out.push('Onboarded higher than selections')
+  const k=campusNameKey(r.college); if(k&&state.campus.rows.filter(x=>campusNameKey(x.college)===k).length>1) out.push('Same college appears more than once')
+  return out
+}
+function campusFiltered(){
+  const C=state.campus, f=C.f, q=f.q.trim().toLowerCase()
+  return C.rows.filter(r=>{
+    if(q&&![r.college,r.tpoName,r.tpoEmail,r.tpoContact,r.state,r.hrComments].join(' ').toLowerCase().includes(q)) return false
+    if(f.state==='__none__'){ if(r.state.trim()) return false } else if(f.state&&r.state.trim()!==f.state) return false
+    if(f.status==='__none__'){ if(r.activation.trim()) return false } else if(f.status&&r.activation.trim()!==f.status) return false
+    if(f.month&&monthKey(r.tentMonth)!==f.month&&monthKey(r.driveMonth)!==f.month) return false
+    return true
+  })
+}
+function campusTile(label,value,cls){ return '<div class="bg-white border border-stone-200 rounded-lg px-4 py-3"><div class="text-xs font-medium text-stone-500 uppercase tracking-wider">'+esc(label)+'</div><div class="text-2xl font-semibold mt-1 '+(cls||'text-stone-900')+'">'+esc(Number(value).toLocaleString())+'</div></div>' }
+function campusStatusPill(s){ s=(s||'').trim(); if(!s) return '<span class="text-xs text-stone-400">—</span>'; const st=s==='Activated'?'background:#ECFDF5;color:#047857;border-color:#A7F3D0':(/not/i.test(s)?'background:#FFF1F2;color:#BE123C;border-color:#FECDD3':'background:#FFFBEB;color:#B45309;border-color:#FDE68A'); return '<span class="stage-pill" style="'+st+'">'+esc(s)+'</span>' }
+
+function renderCampusError(){
+  const C=state.campus, e=C.error
+  return '<div class="bg-white border border-rose-200 rounded-lg p-6 max-w-2xl"><div class="text-sm font-semibold text-rose-700 mb-1">Couldn\'t load the Campus sheet</div><p class="text-sm text-stone-700">'+esc(e.text)+'</p><div class="flex items-center gap-3 mt-4">'+(e.google?'<button data-action="campus-reconnect" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-md">Reconnect Google</button>':'<button data-action="campus-reload" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-md">Try again</button>')+(e.link?'<a href="'+CAMPUS_SHEET_URL+'" target="_blank" rel="noopener" class="text-sm text-indigo-600 hover:underline">Open the sheet</a>':'')+'</div></div>'
+}
+function renderCampus(){
+  const C=state.campus
+  const head='<div class="mb-5 flex items-end justify-between flex-wrap gap-3"><div><h1 class="text-xl font-semibold tracking-tight text-stone-900">Campus hiring</h1><p class="text-sm text-stone-500 mt-0.5">College tracker · saved straight to the <a href="'+CAMPUS_SHEET_URL+'" target="_blank" rel="noopener" class="text-indigo-600 hover:underline">Campus Tracker sheet</a></p></div><div class="flex items-center gap-2"><button data-action="campus-reload"'+(C.loading?' disabled':'')+' class="text-sm border border-stone-200 hover:border-stone-400 text-stone-700 px-3 py-1.5 rounded-md transition">'+(C.loading?'Loading…':'↻ Refresh')+'</button><a href="#/campus/new" class="text-sm bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-md font-medium">+ Add college</a></div></div>'
+  if(C.error) return head+renderCampusError()
+  if(!C.loaded) return head+'<div class="bg-white border border-stone-200 rounded-lg p-10 text-center text-sm text-stone-500">Loading colleges from Google Sheets…</div>'
+  const rows=campusFiltered(), f=C.f
+  const sum=k=>rows.reduce((a,r)=>a+campusNum(r[k]),0)
+  const tiles='<div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-5">'+campusTile('Colleges',rows.length)+campusTile('Activated',rows.filter(r=>r.activation.trim()==='Activated').length,'text-emerald-700')+campusTile('Applications received',sum('appsRecv'),'text-indigo-700')+campusTile('Selections',sum('selections'),'text-amber-600')+campusTile('Onboarded',sum('onboarded'),'text-pink-600')+'</div>'
+  const uniq=(k)=>[...new Set(C.rows.map(r=>r[k].trim()).filter(Boolean))].sort()
+  const opt=(v,l,sel)=>'<option value="'+esc(v)+'"'+(sel===v?' selected':'')+'>'+esc(l)+'</option>'
+  const months=[...new Set(C.rows.flatMap(r=>[monthKey(r.tentMonth),monthKey(r.driveMonth)]).filter(Boolean))].sort()
+  const selCls='text-sm px-3 py-1.5 border border-stone-200 rounded-md bg-white focus-ring'
+  const filters='<div class="mb-4 flex items-center gap-2 flex-wrap"><input type="search" data-action="campus-search" value="'+esc(f.q)+'" placeholder="Search college, TPO, email…" class="text-sm px-3 py-1.5 border border-stone-200 rounded-md bg-white focus-ring w-64">'
+    +'<select data-action="campus-filter" data-key="state" class="'+selCls+'">'+opt('','All states',f.state)+uniq('state').map(s=>opt(s,s,f.state)).join('')+opt('__none__','(State blank)',f.state)+'</select>'
+    +'<select data-action="campus-filter" data-key="status" class="'+selCls+'">'+opt('','All statuses',f.status)+[...new Set([...CAMPUS_STATUSES,...uniq('activation')])].map(s=>opt(s,s,f.status)).join('')+opt('__none__','(Status blank)',f.status)+'</select>'
+    +'<select data-action="campus-filter" data-key="month" class="'+selCls+'">'+opt('','Any drive month',f.month)+months.map(m=>opt(m,monthLabel(m,'monthLong'),f.month)).join('')+'</select>'
+    +((f.q||f.state||f.status||f.month)?'<button data-action="campus-clear" class="text-sm text-stone-500 hover:text-stone-900 px-2">Clear</button>':'')+'</div>'
+  const th=(l,cls)=>'<th class="py-2.5 px-3 '+(cls||'')+'">'+l+'</th>'
+  const body=rows.length===0?'<tr><td colspan="9" class="py-10 text-center text-sm text-stone-400">No colleges match these filters.</td></tr>':rows.map(r=>{
+    const iss=campusIssues(r)
+    const warn=iss.length?' <span class="text-amber-500 cursor-help" title="'+esc(iss.join('\n'))+'">⚠</span>':''
+    return '<tr data-action="campus-open" data-row="'+r._row+'" class="border-b border-stone-100 hover:bg-stone-50 cursor-pointer align-top">'
+      +'<td class="py-2.5 px-3"><div class="text-sm font-medium text-stone-900">'+esc(r.college.trim()||'—')+warn+'</div><div class="text-xs text-stone-500">'+esc(r.state||'State —')+(r.dateAdded?' · added '+esc(r.dateAdded):'')+'</div></td>'
+      +'<td class="py-2.5 px-3 text-sm"><div class="text-stone-800">'+esc(r.tpoName||'—')+'</div><div class="text-xs text-stone-500">'+esc(r.tpoContact)+(r.tpoContact&&r.tpoEmail?' · ':'')+(r.tpoEmail?'<a href="mailto:'+esc(r.tpoEmail)+'" class="text-indigo-600 hover:underline">'+esc(r.tpoEmail)+'</a>':'')+'</div></td>'
+      +'<td class="py-2.5 px-3">'+campusStatusPill(r.activation)+'</td>'
+      +'<td class="py-2.5 px-3 text-xs text-stone-600 whitespace-nowrap">'+esc(r.lastReach||'—')+'</td>'
+      +'<td class="py-2.5 px-3 text-xs text-stone-600 whitespace-nowrap">'+(r.driveMonth?'<b>'+esc(r.driveMonth)+'</b>':(r.tentMonth?esc(r.tentMonth)+' <span class="text-stone-400">(tent.)</span>':'—'))+(r.joinMonth?'<div class="text-stone-400">Joins '+esc(r.joinMonth)+'</div>':'')+'</td>'
+      +'<td class="py-2.5 px-3 text-sm text-right whitespace-nowrap">'+esc(r.appsRecv||'—')+(r.tentApps?'<div class="text-xs text-stone-400">of ~'+esc(r.tentApps)+'</div>':'')+'</td>'
+      +'<td class="py-2.5 px-3 text-sm text-right">'+esc(r.selections||'—')+'</td>'
+      +'<td class="py-2.5 px-3 text-sm text-right">'+esc(r.onboarded||'—')+'</td>'
+      +'<td class="py-2.5 px-3 text-xs text-stone-600 max-w-[220px]"><div class="line-clamp-2" title="'+esc(r.hrComments)+'">'+esc(r.hrComments||'')+'</div></td></tr>'
+  }).join('')
+  const table='<div class="bg-white border border-stone-200 rounded-lg overflow-x-auto"><table class="w-full min-w-[980px]"><thead class="bg-stone-50 border-b border-stone-200"><tr class="text-left text-xs font-medium text-stone-500 uppercase tracking-wider">'+th('College','min-w-[200px]')+th('TPO')+th('Status')+th('Last reach-out')+th('Drive / joining')+th('Applications','text-right')+th('Selected','text-right')+th('Onboarded','text-right')+th('HR comments')+'</tr></thead><tbody>'+body+'</tbody></table></div>'
+  const note='<p class="text-xs text-stone-400 mt-3">Showing '+rows.length+' of '+C.rows.length+' colleges. Tiles count the colleges shown. ⚠ marks rows with possible data problems (hover to see).</p>'
+  return head+tiles+renderCampusCharts()+filters+table+note
+}
+
+function campusField(f,val){
+  const lab='<label class="block text-xs font-medium text-stone-600 mb-1">'+esc(f.label)+(f.req?' <span class="text-rose-500">*</span>':'')+'</label>'
+  const cls='w-full text-sm px-2.5 py-1.5 border border-stone-200 rounded-md bg-white focus-ring'
+  const vt=String(val||'').trim()
+  const sel=(opts)=>'<select name="'+f.k+'" class="'+cls+'"><option value="">—</option>'+opts.map(o=>'<option'+(o===vt?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>'
+  let inp
+  if(f.t==='date') inp='<input type="date" name="'+f.k+'" value="'+esc(dmyToYmd(val))+'" class="'+cls+'">'+(val&&!dmyToYmd(val)?'<div class="text-[11px] text-amber-600 mt-0.5">Sheet has "'+esc(val)+'" — not a dd/mm/yyyy date; it is kept unless you pick a new date.</div><input type="hidden" name="'+f.k+'__raw" value="'+esc(val)+'">':'')
+  else if(f.t==='status') inp=sel([...new Set([...CAMPUS_STATUSES,...(val?[val]:[])])])
+  else if(f.t==='state') inp=sel([...new Set([...INDIA_STATES,...(val?[val.trim()]:[])])].sort())
+  else if(f.t==='monthShort'||f.t==='monthLong') inp=sel(monthChoices(f.t,val.trim()))
+  else if(f.t==='textarea') inp='<textarea name="'+f.k+'" rows="3" class="'+cls+'">'+esc(val)+'</textarea>'
+  else inp='<input type="'+(f.t==='number'?'text" inputmode="numeric':f.t)+'" name="'+f.k+'" value="'+esc(val)+'"'+(f.req?' required':'')+' class="'+cls+'">'
+  return '<div'+(f.t==='textarea'?' class="sm:col-span-2 lg:col-span-3"':'')+'>'+lab+inp+'</div>'
+}
+function renderCampusForm(){
+  const C=state.campus, key=state.campusEditKey
+  if(C.error) return renderCampusError()
+  if(!C.loaded) return '<div class="bg-white border border-stone-200 rounded-lg p-10 text-center text-sm text-stone-500">Loading colleges from Google Sheets…</div>'
+  const isNew=key==='new'
+  const r=isNew?null:C.rows.find(x=>String(x._row)===String(state.campusEditRow))
+  if(!isNew&&!r) return '<div class="bg-white border border-stone-200 rounded-lg p-6 text-sm text-stone-600">This college row was not found (the sheet may have changed). <a href="#/campus" class="text-indigo-600 hover:underline">Back to Campus</a></div>'
+  const blank={}; CAMPUS_FIELDS.forEach(f=>blank[f.k]=''); if(isNew){ blank.dateAdded=ymdToDmy(todayYMD()) }
+  const v=r||blank
+  const present=CAMPUS_FIELDS.filter(f=>C.col[f.k]!==undefined&&f.k!=='sl')
+  const group=(title,keys)=>{ const fs=present.filter(f=>keys.includes(f.k)); return fs.length?'<section class="bg-white border border-stone-200 rounded-lg"><header class="px-4 py-3 border-b border-stone-200"><h2 class="text-sm font-semibold text-stone-900">'+title+'</h2></header><div class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">'+fs.map(f=>campusField(f,v[f.k]||'')).join('')+'</div></section>':'' }
+  const dw=C.dupWarn
+  const dup=dw?'<div class="bg-rose-50 border border-rose-200 rounded-lg px-4 py-3 flex items-center justify-between gap-3"><div class="text-sm text-rose-800"><span class="font-semibold">College already in the sheet</span> — "'+esc(dw.name)+'" is on row '+dw.row+'.</div><a href="#/campus/'+dw.row+'" class="shrink-0 text-xs font-medium bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1.5 rounded-md">Edit that one →</a></div>':''
+  const iss=r?campusIssues(r):[]
+  const issBox=iss.length?'<div class="bg-amber-50 border border-amber-200 rounded-lg px-4 py-2.5 text-sm text-amber-900">⚠ Possible data problems: '+iss.map(esc).join(' · ')+'</div>':''
+  return '<div class="mb-5"><h1 class="text-xl font-semibold tracking-tight text-stone-900">'+(isNew?'Add a college':esc(r.college.trim()||'College'))+'</h1><p class="text-sm text-stone-500 mt-0.5">'+(isNew?'Adds a new row at the bottom of the Campus Tracker sheet.':'Sheet row '+r._row+(r.sl?' · Sl no '+esc(r.sl):'')+'. Only the fields you change are written back.')+'</p></div>'
+    +'<form data-action="save-campus" class="space-y-6 max-w-5xl">'+dup+issBox
+    +group('College',['college','state','dateAdded','activation','lastReach'])
+    +group('TPO contact',['tpoName','tpoContact','tpoEmail'])
+    +group('Drive',['tentMonth','tentApps','driveMonth','joinMonth','offerStatus'])
+    +group('Results',['appsRecv','selections','onboarded','hrComments'])
+    +'<div class="flex items-center gap-3 sticky bottom-4 bg-white border border-stone-200 rounded-lg p-4 shadow-sm"><button type="submit"'+(C.saving?' disabled':'')+' class="bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white text-sm font-medium px-4 py-2 rounded-md">'+(C.saving?'Saving to sheet…':(isNew?'Add college':'Save changes'))+'</button><a href="#/campus" class="text-sm text-stone-600 hover:text-stone-900">Cancel</a></div></form>'
+}
+
+function campusFormValues(form){
+  const out={}
+  CAMPUS_FIELDS.forEach(f=>{ const el=form.elements[f.k]; if(!el) return; let v=String(el.value??'')
+    if(f.t==='date'){ v=v?ymdToDmy(v):(form.elements[f.k+'__raw']?.value||'') }
+    out[f.k]=f.t==='textarea'?v:v.trim() })
+  return out
+}
+function campusCell(f,v){ if(f.t==='number'&&v!==''&&isFinite(Number(v))) return Number(v); return v }
+
+async function saveCampus(form){
+  const C=state.campus
+  if(C.saving) return
+  const isNew=state.campusEditKey==='new'
+  const v=campusFormValues(form)
+  if(!v.college){ flash('err','College name is required.'); return }
+  if(v.dateAdded&&v.lastReach&&dmyToYmd(v.lastReach)<dmyToYmd(v.dateAdded)&&!confirm('Last reach-out date is before the date added. Save anyway?')) return
+  if(!getGToken()){ reconnectGoogle(); return }
+  const ref=sheetRef(C.title)
+  C.saving=true; C.dupWarn=null; render()
+  try{
+    if(isNew){
+      const dup=C.rows.find(r=>campusNameKey(r.college)===campusNameKey(v.college))
+      if(dup){ C.dupWarn={name:dup.college.trim(),row:dup._row}; C.saving=false; render(); return }
+      if(C.col.sl!==undefined&&!v.sl){ const mx=C.rows.reduce((a,r)=>Math.max(a,campusNum(r.sl)),0); v.sl=String(mx+1) }
+      const row=new Array(C.lastCol+1).fill('')
+      CAMPUS_FIELDS.forEach(f=>{ if(C.col[f.k]!==undefined&&v[f.k]!==undefined) row[C.col[f.k]]=campusCell(f,v[f.k]) })
+      await sheetsFetch('/values/'+encodeURIComponent(ref+'!A1:'+colLetter(C.lastCol)+'1')+':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS',{method:'POST',body:JSON.stringify({majorDimension:'ROWS',values:[row]})})
+    } else {
+      const r=C.rows.find(x=>String(x._row)===String(state.campusEditRow))
+      if(!r) throw new Error('Row not found — refresh and try again.')
+      const cc=colLetter(C.col.college)
+      const chk=await sheetsFetch('/values/'+encodeURIComponent(ref+'!'+cc+r._row+':'+cc+r._row))
+      const live=String(chk.values?.[0]?.[0]??'')
+      if(campusNameKey(live)!==campusNameKey(r.college)){
+        C.saving=false; await loadCampus()
+        flash('err','The sheet changed since you opened this (row '+r._row+' is now "'+(live||'blank')+'"). Nothing was saved — your edits are kept as a draft. Re-open the college and save again.')
+        window.location.hash='#/campus'; return
+      }
+      const data=[]
+      CAMPUS_FIELDS.forEach(f=>{ if(C.col[f.k]===undefined||v[f.k]===undefined) return; if(String(v[f.k])===String(f.t==='textarea'?r[f.k]:r[f.k].trim())) return; data.push({range:ref+'!'+colLetter(C.col[f.k])+r._row,values:[[campusCell(f,v[f.k])]]}) })
+      if(!data.length){ C.saving=false; clearDraft('save-campus'); flash('ok','No changes to save.'); window.location.hash='#/campus'; return }
+      await sheetsFetch('/values:batchUpdate',{method:'POST',body:JSON.stringify({valueInputOption:'RAW',data})})
+    }
+    clearDraft('save-campus'); C.saving=false
+    flash('ok',isNew?'College added to the sheet':'Saved to the sheet')
+    window.location.hash='#/campus'
+    await loadCampus()
+  }catch(err){
+    C.saving=false
+    const info=campusErrInfo(err)
+    if(info.google){ clearGToken(); render(); reconnectGoogle(); return }
+    flash('err','Not saved: '+info.text); render()
+  }
+}
+
+function campusChartData(rows){
+  const byState={}, appsByState={}, byMonth={}
+  rows.forEach(r=>{ const st=r.state.trim()||'(State blank)'; byState[st]=(byState[st]||0)+1; appsByState[st]=(appsByState[st]||0)+campusNum(r.appsRecv)
+    const mk=monthKey(r.driveMonth)||monthKey(r.tentMonth); const ml=mk||'(No month)'; byMonth[ml]=(byMonth[ml]||0)+1 })
+  const sortDesc=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])
+  const months=Object.entries(byMonth).sort((a,b)=>a[0]==='(No month)'?1:b[0]==='(No month)'?-1:a[0].localeCompare(b[0])).map(([k,v])=>[k==='(No month)'?k:monthLabel(k,'monthLong'),v])
+  const sum=k=>rows.reduce((a,r)=>a+campusNum(r[k]),0)
+  return { state:sortDesc(byState), apps:sortDesc(appsByState).filter(x=>x[1]>0), month:months,
+    funnel:[['Tentative applications',sum('tentApps')],['Applications received',sum('appsRecv')],['Selections',sum('selections')],['Onboarded',sum('onboarded')]] }
+}
+function renderCampusCharts(){
+  const card=(id,title,sub,h)=>'<section class="bg-white border border-stone-200 rounded-lg"><header class="px-4 py-3 border-b border-stone-200"><h2 class="text-sm font-semibold text-stone-900">'+title+'</h2><p class="text-xs text-stone-500">'+sub+'</p></header><div class="p-4" style="height:'+h+'px"><canvas id="'+id+'"></canvas></div></section>'
+  return '<div class="flex items-center justify-between mb-2"><span class="text-xs font-medium text-stone-500 uppercase tracking-wider">Charts · follow the filters below</span><button data-action="campus-toggle-charts" class="text-xs text-indigo-600 hover:underline">'+(state.campus.hideCharts?'Show charts':'Hide charts')+'</button></div>'
+    +(state.campus.hideCharts?'':'<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-5">'
+    +card('campusChartState','Colleges by state','Number of colleges. "(State blank)" = State not filled in the sheet.',300)
+    +card('campusChartApps','Applications received by state','Total applications received from colleges in each state.',300)
+    +card('campusChartMonth','Colleges by drive month','Drive month if set, else tentative month.',260)
+    +card('campusChartFunnel','Hiring funnel (people)','Totals across the colleges shown.',260)+'</div>')
+}
+function initCampusCharts(){
+  ['campusState','campusApps','campusMonth','campusFunnel'].forEach(k=>{ if(state.chartInstances[k]){ try{ state.chartInstances[k].destroy() }catch(e){} delete state.chartInstances[k] } })
+  if(!window.Chart||state.view!=='campus'||!state.campus.loaded||state.campus.hideCharts) return
+  const d=campusChartData(campusFiltered())
+  const INK='#78716C', GRID='#F5F5F4', BAR='#6366F1', BLANK='#D6D3D1'
+  const mk=(id,key,pairs,horizontal,label)=>{ const el=document.getElementById(id); if(!el) return
+    if(!pairs.length){ el.parentElement.innerHTML='<div class="h-full flex items-center justify-center text-sm text-stone-400">No data for these filters</div>'; return }
+    const labels=pairs.map(p=>p[0]), vals=pairs.map(p=>p[1])
+    const valAxis={ beginAtZero:true, grid:{color:GRID}, ticks:{color:INK,font:{size:11},precision:0} }, catAxis={ grid:{display:false}, ticks:{color:INK,font:{size:11},autoSkip:false} }
+    state.chartInstances[key]=new Chart(el,{ type:'bar', data:{ labels, datasets:[{ label, data:vals, backgroundColor:labels.map(l=>/^\(/.test(l)?BLANK:BAR), borderRadius:4, borderSkipped:false, maxBarThickness:28 }] },
+      options:{ indexAxis:horizontal?'y':'x', responsive:true, maintainAspectRatio:false, layout:{padding:{right:horizontal?28:0,top:horizontal?0:18}},
+        plugins:{ legend:{display:false}, tooltip:{backgroundColor:'#1C1917',callbacks:{label:(c)=>' '+Number(c.raw).toLocaleString()+' '+label.toLowerCase()}}, datalabels:{ anchor:'end', align:'end', color:'#44403C', font:{size:11,weight:'600'}, formatter:(v)=>v>0?Number(v).toLocaleString():'' } },
+        scales: horizontal?{ x:valAxis, y:catAxis }:{ x:catAxis, y:valAxis } } }) }
+  mk('campusChartState','campusState',d.state,true,'Colleges')
+  mk('campusChartApps','campusApps',d.apps,true,'Applications')
+  mk('campusChartMonth','campusMonth',d.month,false,'Colleges')
+  mk('campusChartFunnel','campusFunnel',d.funnel,false,'People')
+}
+async function campusRoute(hash){
+  const C=state.campus
+  if(hash==='/campus'){ state.view='campus'; state.campusEditKey=null; render(); if(!C.loaded||C.error) await loadCampus(); return }
+  const id=hash.split('/')[2]
+  state.view='campus-form'; C.dupWarn=null
+  state.campusEditKey=id==='new'?'new':'row'+id+':'; state.campusEditRow=id==='new'?null:Number(id)
+  render()
+  if(!C.loaded||C.error) await loadCampus()
+  if(id!=='new'){ const r=C.rows.find(x=>x._row===Number(id)); if(r) state.campusEditKey='row'+id+':'+campusNameKey(r.college) }
+  render()
+}
+
 // ── handlers ─────────────────────────────────────────────────────
 let searchDebounce=null
 function msArray(key){ if(key==='rf_stageSubs') return state.reportsFilters.stageSubs; if(key==='rf_departments') return state.reportsFilters.departments; if(key==='rf_subDepartments') return state.reportsFilters.subDepartments; if(key==='rf_roles') return state.reportsFilters.roles; if(key==='rf_sources') return state.reportsFilters.sources; return state.filters[key] }
@@ -1479,6 +1786,11 @@ function attachHandlers(){
     const el=e.target.closest('[data-action]'); if(!el) return
     const action=el.dataset.action, id=el.dataset.id
     if(action==='open-candidate'&&e.target.closest('[data-no-row-click], button, input, label, select, a')) return
+    if(action==='campus-open'){ if(e.target.closest('a')) return; window.location.hash='#/campus/'+el.dataset.row; return }
+    if(action==='campus-reload'){ loadCampus(); return }
+    if(action==='campus-toggle-charts'){ state.campus.hideCharts=!state.campus.hideCharts; try{ localStorage.setItem('campus_hide_charts',state.campus.hideCharts?'1':'0') }catch(e){} render(); return }
+    if(action==='campus-reconnect'){ reconnectGoogle(); return }
+    if(action==='campus-clear'){ state.campus.f={q:'',state:'',status:'',month:''}; render(); return }
     if(action==='login'){ e.preventDefault(); login(); return }
     if(action==='logout'){ e.preventDefault(); logout(); return }
     if(action==='sort-col'){ const c=el.dataset.col; const st=state.candSort; if(st.col===c) st.asc=!st.asc; else { st.col=c; st.asc=(c!=='id') } state.candidatesPage=1; state.selectedIds.clear(); loadCandidates().then(render); return }
@@ -1527,6 +1839,7 @@ function attachHandlers(){
     if(action==='submit-new-candidate') return submitNewCandidate(el)
     if(action==='save-candidate-edits') return saveCandidateEdits(el)
     if(action==='schedule-meet') return scheduleMeet(el)
+    if(action==='save-campus') return saveCampus(el)
   }
   root.oninput=(e)=>{
     if(state.view==='candidate-new'){ const form=e.target.closest('form[data-action="submit-new-candidate"]'); if(form) CAND_FIELDS.forEach(f=>{ const el2=form[f]; if(el2) state.newDraft[f]=el2.value }) }
@@ -1534,6 +1847,7 @@ function attachHandlers(){
     if(el.dataset.action==='filter-dropdown-search'){ state.filterSearch[el.dataset.key]=el.value; render(); requestAnimationFrame(()=>{ const box=document.querySelector('[data-action="filter-dropdown-search"][data-key="'+el.dataset.key+'"]'); if(box){ box.focus(); box.setSelectionRange(box.value.length,box.value.length) } }) }
     if(el.dataset.action==='filter-search-input'){ state.filters.search=el.value; clearTimeout(searchDebounce); searchDebounce=setTimeout(()=>{ state.candidatesPage=1; state.selectedIds.clear(); loadCandidates().then(()=>{ render(); requestAnimationFrame(()=>{ const inp=document.querySelector('[data-action="filter-search-input"]'); if(inp){ inp.focus(); inp.setSelectionRange(inp.value.length,inp.value.length) } }) }) },400) }
     if(el.dataset.action==='rf-search-input'){ state.reportsFilters.search=el.value; clearTimeout(searchDebounce); searchDebounce=setTimeout(()=>{ loadReports().then(()=>{ requestAnimationFrame(()=>{ const inp=document.querySelector('[data-action="rf-search-input"]'); if(inp){ inp.focus(); inp.setSelectionRange(inp.value.length,inp.value.length) } }) }) },400) }
+    if(el.dataset.action==='campus-search'){ state.campus.f.q=el.value; clearTimeout(searchDebounce); searchDebounce=setTimeout(()=>{ render(); requestAnimationFrame(()=>{ const inp=document.querySelector('[data-action="campus-search"]'); if(inp){ inp.focus(); inp.setSelectionRange(inp.value.length,inp.value.length) } }) },250) }
     if(el.dataset.action==='bulk-delete-input'){ const ok=el.value.trim()==='delete '+state.selectedIds.size; const btn=document.getElementById('bulk-delete-execute'); if(btn) btn.disabled=!ok }
     if(el.dataset.action==='reports-from-change'){ state.reportsFrom=el.value; loadReports() }
     if(el.dataset.action==='reports-to-change'){ state.reportsTo=el.value; loadReports() }
@@ -1549,6 +1863,7 @@ function attachHandlers(){
     if(action==='filter-notice-change'){ state.filters.noticePeriod=el.value; state.candidatesPage=1; state.selectedIds.clear(); loadCandidates().then(render) }
     if(action==='filter-created-from-change'){ state.filters.createdFrom=el.value; state.candidatesPage=1; state.selectedIds.clear(); loadCandidates().then(render) }
     if(action==='filter-created-to-change'){ state.filters.createdTo=el.value; state.candidatesPage=1; state.selectedIds.clear(); loadCandidates().then(render) }
+    if(action==='campus-filter'){ state.campus.f[el.dataset.key]=el.value; render(); return }
     if(action==='reassign-recruiter'){ reassignRecruiter(el.value) }
     if(action==='toggle-select'){ const cid=Number(el.dataset.id); if(el.checked) state.selectedIds.add(cid); else state.selectedIds.delete(cid); render() }
     if(action==='toggle-select-all'){ if(el.checked) state.candidates.forEach(c=>state.selectedIds.add(c.id)); else state.candidates.forEach(c=>state.selectedIds.delete(c.id)); render() }
@@ -1577,6 +1892,7 @@ async function handleRoute(){
   else if(hash==='/team'){ if(!isAdmin()){ window.location.hash='#/candidates'; return } state.view='team'; render(); await Promise.all([loadUsers(),loadCountsByRecruiter()]); render() }
   else if(hash==='/options'){ if(!isAdmin()){ window.location.hash='#/candidates'; return } state.view='options'; render() }
   else if(hash==='/reports'){ state.view='reports'; render(); await loadReports() }
+  else if(hash==='/campus'||hash.startsWith('/campus/')){ await campusRoute(hash) }
   else window.location.hash='#/candidates'
 }
 
@@ -1602,9 +1918,9 @@ async function init(){
 }
 
 // ── Drafts: every form auto-saves to this browser while typing, survives refresh, cleared on successful save ──
-const DRAFT_FORMS=['submit-new-candidate','save-candidate-edits','submit-activity','schedule-meet']
+const DRAFT_FORMS=['submit-new-candidate','save-candidate-edits','submit-activity','schedule-meet','save-campus']
 const DRAFT_MAX_AGE=7*86400000
-function draftKeyFor(action){ if(!DRAFT_FORMS.includes(action)) return null; const uid=state.session?.user?.id; if(!uid) return null; const cid=action==='submit-new-candidate'?'new':String(state.currentCandidate?.id||''); if(!cid) return null; return 'bcdraft:'+uid+':'+action+':'+cid }
+function draftKeyFor(action){ if(!DRAFT_FORMS.includes(action)) return null; const uid=state.session?.user?.id; if(!uid) return null; const cid=action==='submit-new-candidate'?'new':action==='save-campus'?String(state.campusEditKey||''):String(state.currentCandidate?.id||''); if(!cid) return null; return 'bcdraft:'+uid+':'+action+':'+cid }
 function clearDraft(action){ const k=draftKeyFor(action); if(k) try{ localStorage.removeItem(k) }catch(e){} }
 function hasDraft(action){ const k=draftKeyFor(action); if(!k) return false; try{ const d=JSON.parse(localStorage.getItem(k)||'null'); return !!d&&Date.now()-d.t<DRAFT_MAX_AGE }catch(e){ return false } }
 function saveDraft(form){
@@ -1635,7 +1951,7 @@ function restoreDrafts(){
 document.addEventListener('input',e=>{ const f=e.target.closest&&e.target.closest('#app form[data-action]'); if(f) saveDraft(f) },true)
 document.addEventListener('change',e=>{ const f=e.target.closest&&e.target.closest('#app form[data-action]'); if(f) saveDraft(f) },true)
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-draft-discard]'); if(!b) return; e.preventDefault(); e.stopPropagation(); const a=b.dataset.draftDiscard; clearDraft(a); if(a==='submit-new-candidate') state.newDraft={}; render() },true)
-{ const _render=render; render=function(){ _render(); try{ restoreDrafts() }catch(e){} } }
+{ const _render=render; render=function(){ _render(); try{ restoreDrafts() }catch(e){} ; if(state.view==='campus') try{ initCampusCharts() }catch(e){ console.error(e) } } }
 init()
 </script>
 </body>
